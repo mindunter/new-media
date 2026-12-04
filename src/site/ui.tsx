@@ -429,7 +429,7 @@ export function Figures() {
       labels: months.map((m) => new Date(`${m}-15`).toLocaleDateString('en', { month: 'short', year: '2-digit' })),
       fmt: (n: number) => `${n}`,
     },
-    { v: companies, f: (n: number) => `${Math.round(n)}`, k: 'AI companies', bars: perBrand.map((x) => x.n), labels: perBrand.map((x) => x.b), fmt: (n: number) => `${n} launch${n > 1 ? 'es' : ''}` },
+    { v: 14, f: (n: number) => `${Math.round(n)}+`, k: 'AI companies', bars: perBrand.map((x) => x.n), labels: perBrand.map((x) => x.b), fmt: (n: number) => `${n} launch${n > 1 ? 'es' : ''}` },
   ]
   return (
     <section aria-label="Results" className="border-b border-line">
