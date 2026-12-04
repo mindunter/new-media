@@ -5,10 +5,10 @@ import { BookingCalendar } from '@/components/BookingCalendar'
 import markUrl from '@/assets/logos/nm-mark.webp'
 import { ClientLogo } from '@/components/ClientLogo'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { backing, brand, logoRow, posts, totalViews, type Post } from '@/content'
+import { backing, brand, logoRow, posts, type Post } from '@/content'
 import { art } from '@/lib/paths'
 import { scrollToHash } from '@/lib/scroll'
-import { cn, compact, prefersReducedMotion } from '@/lib/utils'
+import { cn, prefersReducedMotion } from '@/lib/utils'
 import { MiniBars } from './charts'
 
 export const ease = [0.16, 1, 0.3, 1] as const
@@ -17,7 +17,6 @@ export const byDate = [...posts].sort((a, b) => b.date.localeCompare(a.date))
 export const companies = new Set(posts.map((p) => p.brand)).size
 const firms = ['Khosla Ventures', 'Insight Partners', 'Felicis', 'Peak XV', 'Mayfield', 'Amplify Partners', 'Gradient Ventures']
 const when = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })
-export const millions = (n: number) => `${(Math.floor(n / 100_000) / 10).toFixed(1)}M+`
 
 /** All shared copy. Short, direct, current. */
 export const copy = {
@@ -53,7 +52,7 @@ export const XLogo = ({ className }: { className?: string }) => (
   </svg>
 )
 
-/** The New Media mark: an N cut out of a square. Drawn in the current text colour, so it works on any background. */
+/** The New Media mark: the MEDIA network. Drawn in the current text colour, so it works on any background. */
 export function Mark({ className }: { className?: string }) {
   const url = `url(${markUrl})`
   return <span aria-hidden className={cn('inline-block shrink-0 bg-current', className)} style={{ WebkitMask: `${url} center / contain no-repeat`, mask: `${url} center / contain no-repeat` }} />
@@ -63,7 +62,7 @@ export function Mark({ className }: { className?: string }) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <Mark className="size-8" />
+      <Mark className="h-9 w-[2.95rem]" />
       <span className="num text-[1.25rem] font-semibold tracking-[0.05em] uppercase">{brand.name}</span>
     </span>
   )
@@ -419,7 +418,8 @@ export function Figures() {
   const months = [...new Set(byDate.map((p) => p.date.slice(0, 7)))].sort()
   const perBrand = [...new Set(posts.map((p) => p.brand))].map((b) => ({ b, n: posts.filter((p) => p.brand === b).length })).sort((a, b) => b.n - a.n)
   const items = [
-    { v: totalViews, f: millions, k: 'Views on X', bars: byViews.map((p) => p.views), labels: byViews.map((p) => p.brand), fmt: (n: number) => compact(n) },
+    // All views across every launch campaign (Abhay's figure), so no per-post chart under it.
+    { v: 100, f: (n: number) => `${Math.round(n)}M+`, k: 'Views across all launch campaigns' },
     { v: 200, f: (n: number) => `$${Math.round(n)}M+`, k: 'Raised by companies we have launched', bars: backing.map((b) => b.amount), labels: backing.map((b) => b.client), fmt: (n: number) => `$${n}M` },
     {
       v: 30,
@@ -440,7 +440,7 @@ export function Figures() {
             <dd className="num order-1 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-none font-medium">
               <Count to={s.v} format={s.f} />
             </dd>
-            <MiniBars className="order-3 mt-6" values={s.bars} labels={s.labels} format={s.fmt} />
+            {s.bars && <MiniBars className="order-3 mt-6" values={s.bars} labels={s.labels} format={s.fmt} />}
           </div>
         ))}
       </dl>
