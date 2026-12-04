@@ -10,7 +10,7 @@ import { art } from '@/lib/paths'
 import { scrollToHash } from '@/lib/scroll'
 import { cn, prefersReducedMotion } from '@/lib/utils'
 import { MiniBars } from './charts'
-import { SignalField } from './signal'
+import { NetworkField } from './network'
 
 export const ease = [0.16, 1, 0.3, 1] as const
 export const byViews = [...posts].sort((a, b) => b.views - a.views)
@@ -544,9 +544,9 @@ export function BookPanel({ compact: small }: { compact?: boolean }) {
 }
 
 /** A launch post in the scrolling wall: author, words, picture, views. Not a link. */
-function PostTile({ p }: { p: Post }) {
+function PostTile({ p, fluid }: { p: Post; fluid?: boolean }) {
   return (
-    <article className="flex w-[272px] shrink-0 flex-col rounded-2xl border border-line bg-surface p-4 sm:w-[340px]">
+    <article className={cn('flex shrink-0 flex-col rounded-2xl border border-line bg-surface p-4', fluid ? 'h-full w-full' : 'w-[272px] sm:w-[340px]')}>
       <div className="flex items-center gap-3">
         <Avatar p={p} />
         <div className="min-w-0 flex-1 leading-tight">
@@ -587,7 +587,7 @@ export function PostStream() {
     <section aria-labelledby="posts-title" className="overflow-hidden border-t border-line bg-[linear-gradient(180deg,var(--base),color-mix(in_srgb,var(--base)_70%,#000)_50%,var(--base))] py-20 sm:py-24">
       <div className="shell">
         <Heading id="posts-title" center>
-          Every launch, in the feed
+          Every launch in the feed
         </Heading>
       </div>
       <div className="logo-flow mt-10 flex flex-col gap-4 sm:mt-12 sm:gap-5">
@@ -610,13 +610,37 @@ export function PostStream() {
 
 /** The selected launches, in the order agreed with Abhay, as one moving strip of clips. Hover to pause. */
 export function LaunchReel({ list }: { list: Post[] }) {
+  const [all, setAll] = useState(false)
   return (
     <section id="launches" aria-labelledby="launches-title" className="overflow-hidden bg-[linear-gradient(180deg,var(--base),color-mix(in_srgb,var(--base)_70%,#000)_50%,var(--base))] py-20 sm:py-24">
-      <div className="shell">
+      <div className="shell flex flex-wrap items-center justify-center gap-x-5 gap-y-4">
         <Heading id="launches-title" center>
           Selected launches
         </Heading>
+        <button
+          type="button"
+          aria-expanded={all}
+          aria-controls="all-launches"
+          onClick={() => setAll((v) => !v)}
+          className="flex h-9 items-center gap-2 rounded-full border border-line px-4 text-[0.86rem] font-semibold transition-colors hover:border-fg/40 aria-expanded:bg-fg aria-expanded:text-page"
+        >
+          {all ? 'Hide all launches' : `View all launches`}
+          <span className="num text-muted">{posts.length}</span>
+        </button>
       </div>
+      <AnimatePresence initial={false}>
+        {all && (
+          <motion.div id="all-launches" key="all" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.6, ease }} className="overflow-hidden">
+            <ul className="shell grid gap-4 pt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+              {byDate.map((p) => (
+                <li key={p.id}>
+                  <PostTile p={p} fluid />
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="logo-flow mt-10 flex overflow-hidden sm:mt-12">
         <div className="post-row flex w-max shrink-0 gap-4 pr-4 sm:gap-5 sm:pr-5" style={{ '--dur': `${list.length * 11}s` } as React.CSSProperties}>
           {[...list, ...list].map((p, k) => (
@@ -644,7 +668,7 @@ export function BackersStrip() {
   return (
     <section aria-labelledby="backers-title" className="border-t border-line py-20 sm:py-24">
       <div className="shell">
-        <Heading id="backers-title" center note={`Investors in the companies we have launched. They are not investors in ${brand.name}.`}>
+        <Heading id="backers-title" center>
           Our clients are backed by
         </Heading>
       </div>
@@ -658,58 +682,85 @@ export function BackersStrip() {
   )
 }
 
+/** True on phone-width screens; follows resizes. */
+function useNarrow() {
+  const query = '(max-width: 639px)'
+  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const m = window.matchMedia(query)
+    const on = () => setNarrow(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return narrow
+}
+
+// Node positions in percent of the stage: wide on desktop, tall on phones.
+const wide: [number, number][] = [[17, 20], [8, 50], [17, 80], [83, 20], [92, 50], [83, 80], [37, 10], [63, 10], [37, 90], [63, 90]]
+const tall: [number, number][] = [[27, 7], [73, 7], [14, 27], [86, 27], [14, 50], [86, 50], [14, 73], [86, 73], [27, 93], [73, 93]]
+
 /**
- * "AI companies we have launched" as an orbit: client logos circle the New Media mark
- * on two rings turning in opposite directions. Sized from the container, so it holds
- * its shape from a phone to a wide screen. Hover pauses it.
+ * "AI companies we have launched" as a network: each client is a node linked to the
+ * New Media mark, and signals run out along the links. Every logo sits in the same
+ * box, so none looks bigger than another. Hover a client to light its link.
  */
-export function ClientOrbit() {
-  const inner = logoRow.slice(0, 4)
-  const outer = logoRow.slice(4)
-  const ring = (names: string[], radius: string, dur: number, reverse: boolean) => (
-    <div className="orbit absolute inset-0" style={{ '--dur': `${dur}s`, animationDirection: reverse ? 'reverse' : 'normal' } as React.CSSProperties}>
-      {names.map((n, k) => {
-        const a = (360 / names.length) * k
-        return (
-          <div key={n} className="absolute top-1/2 left-1/2" style={{ transform: `translate(-50%, -50%) rotate(${a}deg) translateY(calc(-1 * var(${radius}))) rotate(${-a}deg)` }}>
-            <div className="orbit" style={{ '--dur': `${dur}s`, animationDirection: reverse ? 'normal' : 'reverse' } as React.CSSProperties}>
-              <span className="flex items-center rounded-full border border-line bg-surface px-[2.4cqw] py-[1.6cqw] text-fg/80 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] transition-colors hover:border-fg/40 hover:text-fg">
-                {/* Phones get a smaller logo, so the pill itself is smaller too. */}
-                <span className="flex items-center sm:hidden">
-                  <ClientLogo name={n} height={11} />
-                </span>
-                <span className="hidden items-center sm:flex">
-                  <ClientLogo name={n} height={18} />
-                </span>
-              </span>
-            </div>
-          </div>
-        )
-      })}
-    </div>
-  )
+export function ClientNetwork() {
+  const narrow = useNarrow()
+  const pts = narrow ? tall : wide
+  const [hover, setHover] = useState<string | null>(null)
   return (
     <section id="clients" aria-labelledby="clients-title" className="overflow-hidden border-t border-line py-20 sm:py-24">
       <div className="shell">
         <Heading id="clients-title" center>
           AI companies we have launched
         </Heading>
-        <div className="orbit-wrap relative mx-auto mt-8 aspect-square w-full max-w-[680px] [--r-in:22cqw] [--r-out:39cqw] [container-type:inline-size] sm:mt-4 sm:[--r-in:23cqw] sm:[--r-out:41cqw]">
-          <div aria-hidden className="absolute inset-[29%] rounded-full border border-dashed border-line" />
-          <div aria-hidden className="absolute inset-[10%] rounded-full border border-dashed border-line" />
-          <div aria-hidden className="absolute inset-[38%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_22%,transparent),transparent)]" />
-          <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-[1.6cqw] text-center">
-            <Mark className="size-[7cqw] text-fg" />
-            <span className="num hidden text-[2.6cqw] font-medium whitespace-nowrap sm:inline">14+ AI companies</span>
-          </div>
-          {ring(inner, '--r-in', 60, false)}
-          {ring(outer, '--r-out', 90, true)}
-        </div>
-        <ul className="sr-only">
-          {logoRow.map((n) => (
-            <li key={n}>{n}</li>
+        <div className="relative mx-auto mt-10 aspect-[4/5] w-full max-w-[1000px] sm:mt-12 sm:aspect-[16/9]">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
+            {pts.map(([x, y], k) => (
+              <line
+                key={k}
+                x1="50"
+                y1="50"
+                x2={x}
+                y2={y}
+                stroke={hover === logoRow[k] ? 'var(--accent)' : 'var(--line)'}
+                strokeWidth="1"
+                strokeDasharray="3 5"
+                vectorEffect="non-scaling-stroke"
+                className="transition-[stroke] duration-300"
+              />
+            ))}
+          </svg>
+          {pts.map(([x, y], k) => (
+            <span
+              key={`pulse-${k}`}
+              aria-hidden
+              className="net-pulse absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_10px_2px_var(--accent)]"
+              style={{ '--x': `${x}%`, '--y': `${y}%`, animationDelay: `${k * 0.7}s` } as React.CSSProperties}
+            />
           ))}
-        </ul>
+          <div className="absolute top-1/2 left-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface shadow-[0_0_80px_10px_color-mix(in_srgb,var(--accent)_18%,transparent)] sm:size-28">
+            <Mark className="size-9 text-fg sm:size-12" />
+          </div>
+          <ul>
+            {logoRow.map((n, k) => (
+              <li
+                key={n}
+                onPointerEnter={() => setHover(n)}
+                onPointerLeave={() => setHover(null)}
+                className="absolute -translate-x-1/2 -translate-y-1/2"
+                style={{ left: `${pts[k][0]}%`, top: `${pts[k][1]}%` }}
+              >
+                <span className="flex h-10 w-[86px] items-center justify-center rounded-full border border-line bg-surface px-3 text-fg/75 transition-colors hover:border-fg/40 hover:text-fg sm:h-12 sm:w-[140px] sm:px-5">
+                  {/* One box for every logo: wide marks fill the width, compact ones the height. */}
+                  <span className="flex h-3.5 w-full items-center justify-center sm:h-5 [&>span]:!h-full [&>span]:!w-full">
+                    <ClientLogo name={n} height={20} />
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )
@@ -721,7 +772,7 @@ export function Launch() {
   return (
     <section id="book" aria-labelledby="book-title" className="relative isolate overflow-hidden bg-black text-white">
       <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(55%_45%_at_20%_15%,rgb(40_90_220/0.3),transparent_70%),radial-gradient(45%_40%_at_90%_90%,rgb(120_80_255/0.2),transparent_70%)]" />
-      <SignalField className="absolute inset-x-0 bottom-0 -z-10 h-[55%] w-full opacity-70" />
+      <NetworkField className="absolute inset-0 -z-10 h-full w-full" />
       <div className="shell grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
         <div className="max-lg:text-center">
           <h2 id="book-title" className="display text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] tracking-[-0.04em] text-balance">

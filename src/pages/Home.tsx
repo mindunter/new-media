@@ -2,7 +2,7 @@ import { Button } from '@/components/Button'
 import { Reveal } from '@/components/Reveal'
 import { posts } from '@/content'
 import { LaunchCurve } from '@/site/charts'
-import { BackersStrip, ClientOrbit, copy, Figures, Launch, LaunchReel, LogoFlow, PageHero, PostStream, SectionHead, useDialog } from '@/site/ui'
+import { BackersStrip, ClientNetwork, copy, Figures, Launch, LaunchReel, LogoFlow, PageHero, PostStream, SectionHead, useDialog } from '@/site/ui'
 
 /** Selected launches, in the order of the links Abhay shared. */
 const selected = [
@@ -42,7 +42,7 @@ export default function Home() {
 
       <PostStream />
       <BackersStrip />
-      <ClientOrbit />
+      <ClientNetwork />
       <Launch />
     </>
   )

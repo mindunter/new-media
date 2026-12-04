@@ -275,16 +275,25 @@
   animation-play-state: paused;
 }
 
-/* Orbiting rings: a ring turns, and each logo on it turns back so it stays upright. */
-.orbit {
-  animation: orbit var(--dur, 60s) linear infinite;
+/* A signal leaving the hub for a client node (see ClientNetwork). */
+.net-pulse {
+  animation: net-pulse 7s ease-in-out infinite;
+  opacity: 0;
 }
-.orbit-wrap:hover .orbit {
-  animation-play-state: paused;
-}
-@keyframes orbit {
-  to {
-    rotate: 360deg;
+@keyframes net-pulse {
+  0% {
+    left: 50%;
+    top: 50%;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: var(--x);
+    top: var(--y);
+    opacity: 0;
   }
 }
 
