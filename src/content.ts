@@ -128,7 +128,28 @@ export const backing = [
     firms: ['Tower Research Ventures', 'Lytical Ventures', '1984 Ventures', 'South Park Commons'],
     source: 'https://thenextweb.com/news/asymptote-labs-5-5m-seed-ai-agent-security',
   },
-]
+  {
+    client: 'Composio',
+    raise: '$25M Series A ($29M total)',
+    amount: 29,
+    firms: ['Lightspeed', 'Elevation Capital', 'Together Fund'],
+    source: 'https://yourstory.com/ai-story/composio-funding-round-raises-29m-led-by-lightspeed-venture-partners',
+  },
+  {
+    client: 'Mem0',
+    raise: '$24M Seed and Series A',
+    amount: 24,
+    firms: ['Basis Set Ventures', 'Kindred Ventures', 'Peak XV', 'Y Combinator'],
+    source: 'https://techcrunch.com/2025/10/28/mem0-raises-24m-from-yc-peak-xv-and-basis-set-to-build-the-memory-layer-for-ai-apps',
+  },
+  {
+    client: 'Entelligence AI',
+    raise: '$5M Seed',
+    amount: 5,
+    firms: ['Mayfield', 'Correlation Ventures'],
+    source: 'https://entelligence.ai/blogs/entelligence-ai-raises-5m-to-reimagine-how-engineering-teams-ship',
+  },
+].sort((a, b) => b.amount - a.amount)
 
 export const firmCount = new Set(backing.flatMap((b) => b.firms)).size
 export const fundingTotal = backing.reduce((n, b) => n + b.amount, 0)

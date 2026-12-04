@@ -3,18 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>New Media | Launch amplification on X for AI companies</title>
+    <title>New Media | Launches impossible to scroll past</title>
     <meta
       name="description"
-      content="New Media runs launch amplification on X for AI companies. 30+ launches for companies that have raised $200M+."
+      content="New Media runs launch amplification on X for AI companies: 26.4M+ views across 16 launches, from teams backed by Lightspeed, Khosla and Y Combinator."
     />
     <meta name="theme-color" content="#070708" />
     <script>
-      // The site is dark only.
-      document.documentElement.dataset.theme = 'dark'
+      // Dark unless the visitor chose light. Applied before first paint.
+      try {
+        var t = localStorage.getItem('nm-theme')
+        document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'
+      } catch (e) {}
     </script>
     <meta property="og:title" content="New Media" />
-    <meta property="og:description" content="Launch amplification on X for AI companies." />
+    <meta property="og:description" content="Launches impossible to scroll past." />
     <meta property="og:type" content="website" />
     <!-- Update to the custom domain when there is one. -->
     <meta property="og:image" content="https://mindunter.github.io/new-media/og.png" />
