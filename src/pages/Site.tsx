@@ -302,6 +302,106 @@ function Launches() {
   )
 }
 
+/** Client logos, drifting right to left under the hero. Pauses on hover. */
+function LogoStrip() {
+  const row = (hidden?: boolean) => (
+    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
+      {logoRow.map((n) => (
+        <li key={n} className="flex h-14 shrink-0 items-center px-8 text-fg/55 sm:px-12">
+          <ClientLogo name={n} height={26} />
+        </li>
+      ))}
+    </ul>
+  )
+  return (
+    <section aria-label="Clients" className="border-b border-line py-8">
+      <div className="logo-flow flex overflow-hidden">
+        <ul className="flex w-max shrink-0">
+          <li>{row()}</li>
+          <li>{row(true)}</li>
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+const when = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })
+
+/** One launch post as it looks on X: author, words, picture, views. Not a link. */
+function PostTile({ p }: { p: Post }) {
+  return (
+    <article className="flex w-[300px] shrink-0 flex-col rounded-2xl border border-line bg-surface p-4 sm:w-[340px]">
+      <div className="flex items-center gap-3">
+        {p.avatar === false ? (
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-fg/10 text-sm font-semibold">
+            {p.name[0]}
+          </span>
+        ) : (
+          <img src={art(`x/av-${p.handle}.webp`)} alt="" width={36} height={36} loading="lazy" className="size-9 shrink-0 rounded-full bg-fg/10 object-cover" />
+        )}
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate text-[0.9rem] font-semibold">{p.name}</p>
+          <p className="truncate text-[0.78rem] text-muted">
+            @{p.handle} · <span className="num">{when(p.date)}</span>
+          </p>
+        </div>
+        <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0 text-muted" fill="currentColor">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg>
+      </div>
+      <p className="mt-3 line-clamp-3 min-h-[4.2em] text-[0.88rem] leading-[1.4] text-fg/85">{p.text.replace(/\s*\n+\s*/g, ' ')}</p>
+      <div className="mt-3 aspect-video overflow-hidden rounded-xl border border-line bg-fg/5">
+        {p.poster !== false ? (
+          <img src={art(`x/p-${p.id}.webp`)} alt="" loading="lazy" className="h-full w-full object-cover" />
+        ) : (
+          <div className="grid h-full place-items-center text-fg/70">
+            <ClientLogo name={p.brand} height={26} />
+          </div>
+        )}
+      </div>
+      <div className="mt-4 flex items-center justify-between">
+        <p className="leading-none">
+          <span className="num text-[1.2rem] font-medium">{roundDown(p.views)}</span>
+          <span className="ml-1.5 text-[0.78rem] text-muted">views</span>
+        </p>
+        <span className="flex h-5 items-center text-fg/65">
+          <ClientLogo name={p.brand} height={14} />
+        </span>
+      </div>
+    </article>
+  )
+}
+
+/** Every launch post, in two rows drifting in opposite directions. Hover to pause and read. */
+function PostStream() {
+  const sorted = [...posts].sort((a, b) => b.views - a.views)
+  const rows = [sorted.filter((_, k) => k % 2 === 0), sorted.filter((_, k) => k % 2 === 1)]
+  return (
+    <section aria-labelledby="posts-title" className="overflow-hidden border-t border-line py-20 sm:py-28">
+      <div className="shell">
+        <Reveal>
+          <Title id="posts-title" label="On the timeline" center note="Every launch post we have run for clients, as it appeared on X.">
+            Every launch, in the feed
+          </Title>
+        </Reveal>
+      </div>
+      <div className="logo-flow mt-12 flex flex-col gap-5">
+        {rows.map((row, r) => (
+          <div key={r} className="flex overflow-hidden">
+            <div className="post-row flex w-max shrink-0 gap-5 pr-5" data-reverse={r === 1} style={{ '--dur': `${row.length * 9}s` } as React.CSSProperties}>
+              {[...row, ...row].map((p, k) => (
+                <div key={`${p.id}-${k}`} aria-hidden={k >= row.length || undefined}>
+                  <PostTile p={p} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function Backers() {
   return (
     <section aria-labelledby="backers-title" className="border-t border-line bg-surface py-20 sm:py-28">
@@ -413,8 +513,10 @@ export default function Site() {
       <TopBar />
       <main id="main">
         <Hero />
+        <LogoStrip />
         <Stats />
         <Launches />
+        <PostStream />
         <Clients />
         <Backers />
         <Faq />
