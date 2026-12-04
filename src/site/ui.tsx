@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useInView } from 'motion/react'
-import { ArrowUpRight, X as Close } from 'lucide-react'
+import { X as Close } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { BookingCalendar } from '@/components/BookingCalendar'
 import markUrl from '@/assets/logos/nm-mark.webp'
@@ -10,6 +10,7 @@ import { art } from '@/lib/paths'
 import { scrollToHash } from '@/lib/scroll'
 import { cn, prefersReducedMotion } from '@/lib/utils'
 import { MiniBars } from './charts'
+import { SignalField } from './signal'
 
 export const ease = [0.16, 1, 0.3, 1] as const
 export const byViews = [...posts].sort((a, b) => b.views - a.views)
@@ -52,7 +53,7 @@ export const XLogo = ({ className }: { className?: string }) => (
   </svg>
 )
 
-/** The New Media mark: the MEDIA network. Drawn in the current text colour, so it works on any background. */
+/** The New Media mark: an N cut out of a square. Drawn in the current text colour, so it works on any background. */
 export function Mark({ className }: { className?: string }) {
   const url = `url(${markUrl})`
   return <span aria-hidden className={cn('inline-block shrink-0 bg-current', className)} style={{ WebkitMask: `${url} center / contain no-repeat`, mask: `${url} center / contain no-repeat` }} />
@@ -62,7 +63,7 @@ export function Mark({ className }: { className?: string }) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <Mark className="h-[1.46rem] w-[1.92rem]" />
+      <Mark className="size-8" />
       <span className="num text-[1.25rem] font-semibold tracking-[0.05em] uppercase">{brand.name}</span>
     </span>
   )
@@ -113,9 +114,9 @@ function Avatar({ p }: { p: Post }) {
 }
 
 /** Section heading: a small label, the title, and an optional one-line note. All left-aligned on the grid. */
-export function Heading({ id, children, note, label }: { id: string; children: React.ReactNode; note?: string; label?: string }) {
+export function Heading({ id, children, note, label, center }: { id: string; children: React.ReactNode; note?: string; label?: string; center?: boolean }) {
   return (
-    <div>
+    <div className={cn(center && 'flex flex-col items-center text-center')}>
       {label && <p className="mono-label mb-3">{label}</p>}
       <h2 id={id} className="display text-[clamp(1.55rem,2.4vw,2.1rem)] tracking-[-0.03em]">
         {children}
@@ -510,86 +511,6 @@ export function PostCard({ p }: { p: Post }) {
   )
 }
 
-export function YouNext() {
-  const open = useDialog()
-  return (
-    <button
-      type="button"
-      onClick={() => open('launch')}
-      onPointerMove={spotlight}
-      className="spot group flex h-full min-h-[240px] w-full flex-col justify-between rounded-2xl border border-dashed border-fg/25 p-6 text-left transition-colors hover:border-fg/60"
-    >
-      <span className="num text-[0.78rem] text-muted">Next</span>
-      <span>
-        <span className="display block text-[1.35rem]">Your launch</span>
-        <span className="mt-3 inline-flex items-center gap-1 font-semibold">
-          Book a call <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
-        </span>
-      </span>
-    </button>
-  )
-}
-
-/** Launch cards on a strict grid: every row shares a baseline. */
-export function PostWall({ list, you = true }: { list: Post[]; you?: boolean }) {
-  return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {list.map((p, k) => (
-        <motion.li key={p.id} layout initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '0px 0px -8% 0px' }} transition={{ duration: 0.6, ease, delay: (k % 4) * 0.06 }}>
-          <PostCard p={p} />
-        </motion.li>
-      ))}
-      {you && (
-        <li>
-          <YouNext />
-        </li>
-      )}
-    </ul>
-  )
-}
-
-/** Investors as a grid of tiles, repeat clients as bars. */
-export function Trust() {
-  const repeat = ['Reactor', 'Sazabi', 'Beacon'].map((r) => ({ r, n: posts.filter((p) => p.brand === r).length }))
-  return (
-    <section aria-labelledby="trust-title" className="border-t border-line bg-surface py-20 sm:py-24">
-      <div className="shell grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-20">
-        <div className="flex flex-col">
-          <Heading id="trust-title" label="Capital" note={`Investors in the companies we have launched. They are not investors in ${brand.name}.`}>
-            Our clients are backed by
-          </Heading>
-          <div className="mt-12 lg:mt-auto">
-            <p className="mono-label">Repeat clients</p>
-            <ul className="mt-5 flex flex-col gap-3">
-              {repeat.map(({ r, n }) => (
-                <li key={r} className="grid grid-cols-[7.5rem_minmax(0,1fr)_2rem] items-center gap-4">
-                  <span className="flex h-6 items-center">
-                    <ClientLogo name={r} height={17} />
-                  </span>
-                  <span className="flex h-1.5 gap-1">
-                    {Array.from({ length: 3 }, (_, k) => (
-                      <span key={k} className={cn('flex-1 rounded-full', k < n ? 'bg-accent' : 'bg-fg/10')} />
-                    ))}
-                  </span>
-                  <span className="num text-right text-[0.84rem] text-muted">×{n}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
-          {firms.map((f) => (
-            <li key={f} onPointerMove={spotlight} className="spot grid aspect-[4/3] place-items-center bg-surface p-5 text-fg/75 sm:aspect-square">
-              <ClientLogo name={f} height={24} />
-            </li>
-          ))}
-          <li className="grid aspect-[4/3] place-items-center bg-surface p-5 text-[0.86rem] text-muted sm:aspect-square">and more</li>
-        </ul>
-      </div>
-    </section>
-  )
-}
-
 export function FaqList() {
   return (
     <ul className="border-t border-line">
@@ -622,52 +543,10 @@ export function BookPanel({ compact: small }: { compact?: boolean }) {
   )
 }
 
-/** Closing band on every page: Earthrise behind one line and one button. */
-export function CtaBand() {
-  const open = useDialog()
-  return (
-    <section aria-labelledby="cta-title" className="relative isolate overflow-hidden bg-black text-white">
-      <img src={art('bg/clouds.webp')} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_40%]" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0.05)_30%,rgb(0_0_0/0.65))]" />
-      <div className="shell flex min-h-[580px] flex-col items-center justify-end pt-24 pb-16 text-center">
-        <h2 id="cta-title" className="display text-[clamp(1.55rem,2.4vw,2.1rem)] tracking-[-0.03em]">
-          Your launch is next.
-        </h2>
-        <p className="mt-3 text-[0.98rem] text-white/70">30 minutes. Your launch, your date, our plan.</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <button type="button" onClick={() => open('launch')} className="h-11 rounded-full bg-white px-5 text-[0.95rem] font-semibold text-black transition-colors hover:bg-fill hover:text-white">
-            Create launch
-          </button>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/** "AI companies we have launched": one colour, one cell size, one logo height. */
-export function ClientWall() {
-  return (
-    <section id="clients" aria-labelledby="clients-title" className="border-t border-line py-20 sm:py-24">
-      <div className="shell">
-        <Heading id="clients-title" label="Clients">
-          AI companies we have launched
-        </Heading>
-        <ul className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
-          {logoRow.map((n) => (
-            <li key={n} onPointerMove={spotlight} className="spot grid h-28 place-items-center bg-page px-6 text-fg/70 transition-colors hover:text-fg sm:h-32">
-              <ClientLogo name={n} height={28} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
 /** A launch post in the scrolling wall: author, words, picture, views. Not a link. */
 function PostTile({ p }: { p: Post }) {
   return (
-    <article className="flex w-[300px] shrink-0 flex-col rounded-2xl border border-line bg-surface p-4 sm:w-[340px]">
+    <article className="flex w-[272px] shrink-0 flex-col rounded-2xl border border-line bg-surface p-4 sm:w-[340px]">
       <div className="flex items-center gap-3">
         <Avatar p={p} />
         <div className="min-w-0 flex-1 leading-tight">
@@ -705,16 +584,16 @@ function PostTile({ p }: { p: Post }) {
 export function PostStream() {
   const rows = [byViews.filter((_, k) => k % 2 === 0), byViews.filter((_, k) => k % 2 === 1)]
   return (
-    <section aria-labelledby="posts-title" className="overflow-hidden border-t border-line py-20 sm:py-24">
+    <section aria-labelledby="posts-title" className="overflow-hidden border-t border-line bg-[linear-gradient(180deg,var(--base),color-mix(in_srgb,var(--base)_70%,#000)_50%,var(--base))] py-20 sm:py-24">
       <div className="shell">
-        <Heading id="posts-title" label="On the timeline" note="Every launch post we have run for clients, as it appeared on X.">
+        <Heading id="posts-title" center>
           Every launch, in the feed
         </Heading>
       </div>
-      <div className="logo-flow mt-12 flex flex-col gap-5">
+      <div className="logo-flow mt-10 flex flex-col gap-4 sm:mt-12 sm:gap-5">
         {rows.map((row, r) => (
           <div key={r} className="flex overflow-hidden">
-            <div className="post-row flex w-max shrink-0 gap-5 pr-5" data-reverse={r === 1} style={{ '--dur': `${row.length * 9}s` } as React.CSSProperties}>
+            <div className="post-row flex w-max shrink-0 gap-4 pr-4 sm:gap-5 sm:pr-5" data-reverse={r === 1} style={{ '--dur': `${row.length * 9}s` } as React.CSSProperties}>
               {[...row, ...row].map((p, k) => (
                 <div key={`${p.id}-${k}`} aria-hidden={k >= row.length || undefined}>
                   <PostTile p={p} />
@@ -728,23 +607,149 @@ export function PostStream() {
   )
 }
 
-/** Calendly, inline. It shows times in the visitor's own time zone and books into Abhay's calendar. */
-export function Book() {
+
+/** The selected launches, in the order agreed with Abhay, as one moving strip of clips. Hover to pause. */
+export function LaunchReel({ list }: { list: Post[] }) {
   return (
-    <section id="book" aria-labelledby="book-title" className="border-t border-line py-20 sm:py-24">
-      <div className="shell grid items-start gap-14 lg:grid-cols-2 lg:gap-20">
-        <div>
-          <Heading id="book-title" label="Book a call" note="30 minutes. Your launch, your date, our plan.">
-            Ready to launch?
-          </Heading>
-          <p className="mt-8 text-muted">
-            Prefer email?{' '}
-            <a href={`mailto:${brand.email}`} className="font-semibold text-fg underline decoration-line underline-offset-4 hover:decoration-fg">
-              {brand.email}
-            </a>
-          </p>
+    <section id="launches" aria-labelledby="launches-title" className="overflow-hidden bg-[linear-gradient(180deg,var(--base),color-mix(in_srgb,var(--base)_70%,#000)_50%,var(--base))] py-20 sm:py-24">
+      <div className="shell">
+        <Heading id="launches-title" center>
+          Selected launches
+        </Heading>
+      </div>
+      <div className="logo-flow mt-10 flex overflow-hidden sm:mt-12">
+        <div className="post-row flex w-max shrink-0 gap-4 pr-4 sm:gap-5 sm:pr-5" style={{ '--dur': `${list.length * 11}s` } as React.CSSProperties}>
+          {[...list, ...list].map((p, k) => (
+            <div key={`${p.id}-${k}`} aria-hidden={k >= list.length || undefined} className="w-[290px] shrink-0 sm:w-[360px]">
+              <PostCard p={p} />
+            </div>
+          ))}
         </div>
-        <BookPanel />
+      </div>
+    </section>
+  )
+}
+
+/** "Our clients are backed by": investor logos drifting in a faded strip. */
+export function BackersStrip() {
+  const row = (hidden?: boolean) => (
+    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
+      {firms.map((f) => (
+        <li key={f} className="flex h-16 shrink-0 items-center px-8 text-fg/60 transition-colors hover:text-fg sm:px-12">
+          <ClientLogo name={f} height={26} />
+        </li>
+      ))}
+    </ul>
+  )
+  return (
+    <section aria-labelledby="backers-title" className="border-t border-line py-20 sm:py-24">
+      <div className="shell">
+        <Heading id="backers-title" center note={`Investors in the companies we have launched. They are not investors in ${brand.name}.`}>
+          Our clients are backed by
+        </Heading>
+      </div>
+      <div className="logo-flow mt-10 flex overflow-hidden sm:mt-12">
+        <ul className="flex w-max shrink-0 [animation-duration:40s]">
+          <li>{row()}</li>
+          <li>{row(true)}</li>
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+/**
+ * "AI companies we have launched" as an orbit: client logos circle the New Media mark
+ * on two rings turning in opposite directions. Sized from the container, so it holds
+ * its shape from a phone to a wide screen. Hover pauses it.
+ */
+export function ClientOrbit() {
+  const inner = logoRow.slice(0, 4)
+  const outer = logoRow.slice(4)
+  const ring = (names: string[], radius: string, dur: number, reverse: boolean) => (
+    <div className="orbit absolute inset-0" style={{ '--dur': `${dur}s`, animationDirection: reverse ? 'reverse' : 'normal' } as React.CSSProperties}>
+      {names.map((n, k) => {
+        const a = (360 / names.length) * k
+        return (
+          <div key={n} className="absolute top-1/2 left-1/2" style={{ transform: `translate(-50%, -50%) rotate(${a}deg) translateY(calc(-1 * var(${radius}))) rotate(${-a}deg)` }}>
+            <div className="orbit" style={{ '--dur': `${dur}s`, animationDirection: reverse ? 'normal' : 'reverse' } as React.CSSProperties}>
+              <span className="flex items-center rounded-full border border-line bg-surface px-[2.4cqw] py-[1.6cqw] text-fg/80 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] transition-colors hover:border-fg/40 hover:text-fg">
+                {/* Phones get a smaller logo, so the pill itself is smaller too. */}
+                <span className="flex items-center sm:hidden">
+                  <ClientLogo name={n} height={11} />
+                </span>
+                <span className="hidden items-center sm:flex">
+                  <ClientLogo name={n} height={18} />
+                </span>
+              </span>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+  return (
+    <section id="clients" aria-labelledby="clients-title" className="overflow-hidden border-t border-line py-20 sm:py-24">
+      <div className="shell">
+        <Heading id="clients-title" center>
+          AI companies we have launched
+        </Heading>
+        <div className="orbit-wrap relative mx-auto mt-8 aspect-square w-full max-w-[680px] [--r-in:22cqw] [--r-out:39cqw] [container-type:inline-size] sm:mt-4 sm:[--r-in:23cqw] sm:[--r-out:41cqw]">
+          <div aria-hidden className="absolute inset-[29%] rounded-full border border-dashed border-line" />
+          <div aria-hidden className="absolute inset-[10%] rounded-full border border-dashed border-line" />
+          <div aria-hidden className="absolute inset-[38%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_22%,transparent),transparent)]" />
+          <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-[1.6cqw] text-center">
+            <Mark className="size-[7cqw] text-fg" />
+            <span className="num hidden text-[2.6cqw] font-medium whitespace-nowrap sm:inline">14+ AI companies</span>
+          </div>
+          {ring(inner, '--r-in', 60, false)}
+          {ring(outer, '--r-out', 90, true)}
+        </div>
+        <ul className="sr-only">
+          {logoRow.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+/** The close: "Your launch is next" and the booking calendar in one section, over the live reach bars. */
+export function Launch() {
+  const steps = ['Pick a time, shown in your time zone', 'Bring your launch and your date', 'Leave with a plan for launch hour']
+  return (
+    <section id="book" aria-labelledby="book-title" className="relative isolate overflow-hidden bg-black text-white">
+      <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(55%_45%_at_20%_15%,rgb(40_90_220/0.3),transparent_70%),radial-gradient(45%_40%_at_90%_90%,rgb(120_80_255/0.2),transparent_70%)]" />
+      <SignalField className="absolute inset-x-0 bottom-0 -z-10 h-[55%] w-full opacity-70" />
+      <div className="shell grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+        <div className="max-lg:text-center">
+          <h2 id="book-title" className="display text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] tracking-[-0.04em] text-balance">
+            Your launch is next.
+          </h2>
+          <p className="mt-4 text-[1rem] text-white/70 sm:text-[1.05rem]">30 minutes. Your launch, your date, our plan.</p>
+          <ol className="mt-10 flex flex-col gap-3 max-lg:mx-auto max-lg:max-w-sm">
+            {steps.map((t, k) => (
+              <li key={t} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-left backdrop-blur">
+                <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-[0.8rem]">0{k + 1}</span>
+                <span className="text-[0.95rem] text-white/85">{t}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="rounded-[1.75rem] border border-white/10 bg-[#0e0e10]/90 p-2 shadow-[0_40px_120px_-40px_rgb(40_90_220/0.6)] backdrop-blur">
+          {brand.calendly ? (
+            <iframe
+              title="Book a call on Calendly"
+              src={`${brand.calendly}?hide_gdpr_banner=1&embed_type=Inline&embed_domain=${location.hostname}`}
+              loading="lazy"
+              // Calendly's free plan has no dark theme, so the frame is inverted and re-hued to sit dark on the page.
+              className="block h-[660px] w-full rounded-[1.4rem] bg-white [filter:invert(0.93)_hue-rotate(180deg)] sm:h-[700px]"
+            />
+          ) : (
+            <BookingCalendar className="border border-line !shadow-none dark:!ring-0" />
+          )}
+        </div>
       </div>
     </section>
   )

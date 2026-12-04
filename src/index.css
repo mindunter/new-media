@@ -275,6 +275,19 @@
   animation-play-state: paused;
 }
 
+/* Orbiting rings: a ring turns, and each logo on it turns back so it stays upright. */
+.orbit {
+  animation: orbit var(--dur, 60s) linear infinite;
+}
+.orbit-wrap:hover .orbit {
+  animation-play-state: paused;
+}
+@keyframes orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
 /* Lenis smooth scroll */
 html.lenis,
 html.lenis body {

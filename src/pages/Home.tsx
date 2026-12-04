@@ -2,9 +2,9 @@ import { Button } from '@/components/Button'
 import { Reveal } from '@/components/Reveal'
 import { posts } from '@/content'
 import { LaunchCurve } from '@/site/charts'
-import { Book, ClientWall, copy, CtaBand, Figures, LogoFlow, PageHero, PostStream, PostWall, SectionHead, Trust, useDialog } from '@/site/ui'
+import { BackersStrip, ClientOrbit, copy, Figures, Launch, LaunchReel, LogoFlow, PageHero, PostStream, SectionHead, useDialog } from '@/site/ui'
 
-/** Selected launches, in the order agreed with Abhay. */
+/** Selected launches, in the order of the links Abhay shared. */
 const selected = [
   '2060015607928819876', // Reactor, out of stealth
   '2070151536257503519', // Sazabi, $8M seed
@@ -29,19 +29,7 @@ export default function Home() {
       </PageHero>
 
       <Figures />
-
-      <section id="launches" aria-labelledby="work-title" className="py-20 sm:py-24">
-        <div className="shell">
-          <Reveal>
-            <SectionHead id="work-title" label="Proof of reach" title="Selected launches" note="Launch posts on X, with views as reported by X." />
-          </Reveal>
-          <div className="mt-12">
-            <PostWall list={selected} />
-          </div>
-        </div>
-      </section>
-
-      <PostStream />
+      <LaunchReel list={selected} />
 
       <section aria-labelledby="process-title" className="border-t border-line py-20 sm:py-24">
         <div className="shell grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
@@ -52,10 +40,10 @@ export default function Home() {
         </div>
       </section>
 
-      <Trust />
-      <ClientWall />
-      <CtaBand />
-      <Book />
+      <PostStream />
+      <BackersStrip />
+      <ClientOrbit />
+      <Launch />
     </>
   )
 }
