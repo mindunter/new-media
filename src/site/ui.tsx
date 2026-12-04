@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useInView } from 'motion/react'
 import { ArrowUpRight, X as Close } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { BookingCalendar } from '@/components/BookingCalendar'
+import markUrl from '@/assets/logos/nm-mark.webp'
 import { ClientLogo } from '@/components/ClientLogo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { backing, brand, logoRow, posts, totalViews, type Post } from '@/content'
@@ -52,21 +53,13 @@ export const XLogo = ({ className }: { className?: string }) => (
   </svg>
 )
 
-/** DRAFT mark: an N cut with the X logo's stroke weights, a thick diagonal between thin uprights. */
+/** The New Media mark: an N cut out of a square. Drawn in the current text colour, so it works on any background. */
 export function Mark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden className={className}>
-      <rect width="32" height="32" rx="8" fill="currentColor" />
-      <g fill="var(--base)">
-        <rect x="8" y="8" width="2.6" height="16" />
-        <rect x="21.4" y="8" width="2.6" height="16" />
-        <polygon points="8,8 13.4,8 24,24 18.6,24" />
-      </g>
-    </svg>
-  )
+  const url = `url(${markUrl})`
+  return <span aria-hidden className={cn('inline-block shrink-0 bg-current', className)} style={{ WebkitMask: `${url} center / contain no-repeat`, mask: `${url} center / contain no-repeat` }} />
 }
 
-/** The name, capitalised, beside the draft mark. */
+/** The name, capitalised, beside the mark. */
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
@@ -557,7 +550,7 @@ export function PostWall({ list, you = true }: { list: Post[]; you?: boolean }) 
 
 /** Investors as a grid of tiles, repeat clients as bars. */
 export function Trust() {
-  const repeat = ['Reactor', 'Sazabi', 'Beacon', 'Mem0'].map((r) => ({ r, n: posts.filter((p) => p.brand === r).length }))
+  const repeat = ['Reactor', 'Sazabi', 'Beacon'].map((r) => ({ r, n: posts.filter((p) => p.brand === r).length }))
   return (
     <section aria-labelledby="trust-title" className="border-t border-line bg-surface py-20 sm:py-24">
       <div className="shell grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-20">

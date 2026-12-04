@@ -69,7 +69,6 @@ export const clients = [
   { name: 'BackOps', tag: '$42M Series B' },
   { name: 'Falconer', tag: 'Launch' },
   { name: 'Charming', tag: 'Launch' },
-  { name: 'Mem0', tag: '2 launches' },
   { name: 'Entelligence AI', tag: 'Launch' },
   { name: 'webcmd', tag: 'Launch' },
 ]
@@ -178,8 +177,6 @@ export type Post = {
 
 /** Real launch posts @newmediahq ran, oldest first. Exact numbers read from X on the date in `asOf`. */
 export const posts: Post[] = [
-  { id: '1922315139057070154', brand: 'Mem0', title: 'OpenMemory MCP', name: 'Taranjeet', handle: 'taranjeetio', verified: true, date: '2025-05-13', text: 'We’re excited to launch OpenMemory MCP, a private memory for MCP-compatible clients powered by @mem0ai', views: 472594, likes: 1650, reposts: 346, replies: 210, bookmarks: 1908, video: true, poster: false },
-  { id: '1937537163270451494', brand: 'Mem0', title: 'OpenMemory Chrome extension', name: 'Taranjeet', handle: 'taranjeetio', verified: true, date: '2025-06-24', text: 'Introducing the OpenMemory Chrome Extension!\n\nShared memory you can carry across ChatGPT, Claude, Perplexity, Grok, Gemini & more.', views: 185184, likes: 999, reposts: 159, replies: 210, bookmarks: 979, video: true },
   { id: '1955284660822606013', brand: 'Entelligence AI', title: 'Engineering leaderboard', name: 'Aiswarya Sankar', handle: 'Aiswarya_Sankar', verified: true, date: '2025-08-12', text: 'Introducing @EntelligenceAI Leaderboard: World’s first engineering leaderboard\n\nWe built a real time scoreboard for engineers & teams on actual PR performance: code quality, security and impact.', views: 233791, likes: 931, reposts: 64, replies: 41, bookmarks: 150, video: true },
   { id: '2051662847130869780', brand: 'Interact AI', title: 'Product launch', name: 'Interact AI', handle: 'interact_ai', verified: false, date: '2026-05-05', text: 'Introducing Interact AI: a new interface for the web.\n\nAdd it to your website, and it talks to every visitor, answers questions, and shows your product.', views: 2234945, likes: 3304, reposts: 520, replies: 282, bookmarks: 4215, video: true },
   { id: '2060015607928819876', brand: 'Reactor', title: 'Out of stealth with $59M', name: 'reactor', handle: 'reactorworld', verified: true, date: '2026-05-28', text: 'Today Reactor is coming out of stealth. We’ve raised $59M in Seed and Series A funding, led by @lightspeedvp, with participation from @AmplifyPartners, @wndrco, @Sky9Capital, and @FPVventures.', views: 12739762, likes: 2340, reposts: 318, replies: 193, bookmarks: 625, video: true },
