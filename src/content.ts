@@ -74,10 +74,10 @@ export const clients = [
 ]
 
 /**
- * The client logo wall. PLACEHOLDER: Unscramble AI and Artesia are left out until Abhay sends their
- * websites or logo files; add the file to src/assets/logos and ClientLogo.
+ * The client logo wall. PLACEHOLDER: Artesia is left out until Abhay sends its
+ * website or logo file; add the file to src/assets/logos and ClientLogo.
  */
-export const logoRow = ['Reactor', 'Composio', 'Interact AI', 'Sazabi', 'Runlayer', 'BackOps', 'Falconer', 'Charming', 'Beacon', 'Openbenchmarks']
+export const logoRow = ['Reactor', 'Composio', 'Interact AI', 'Sazabi', 'Runlayer', 'BackOps', 'Falconer', 'Charming', 'Beacon', 'Openbenchmarks', 'Unsiloed AI']
 
 /** Partnership note, from the Interact AI relationship. */
 export const partner = {
@@ -147,6 +147,13 @@ export const backing = [
     amount: 5,
     firms: ['Mayfield', 'Correlation Ventures'],
     source: 'https://entelligence.ai/blogs/entelligence-ai-raises-5m-to-reimagine-how-engineering-teams-ship',
+  },
+  {
+    client: 'Unsiloed AI',
+    raise: '$7.5M Seed',
+    amount: 7.5,
+    firms: ['Felicis'],
+    source: 'https://techcrunch.com/2026/11/18/felicis-leads-7-5m-bet-on-unsiloed-ai-to-make-enterprise-documents-usable-by-ai-agents/',
   },
 ].sort((a, b) => b.amount - a.amount)
 

@@ -11,6 +11,7 @@ import openbenchmarks from '@/assets/logos/openbenchmarks.webp'
 import reactor from '@/assets/logos/reactor.webp'
 import runlayer from '@/assets/logos/runlayer.webp'
 import sazabi from '@/assets/logos/sazabi.webp'
+import unsiloed from '@/assets/logos/unsiloed.webp'
 import vcAmplify from '@/assets/logos/vc-amplify.webp'
 import vcFelicis from '@/assets/logos/vc-felicis.webp'
 import vcGradient from '@/assets/logos/vc-gradient.webp'
@@ -43,6 +44,7 @@ export const logos: Record<string, { file: string; ratio: number; mark?: string;
   'Interact AI': { file: interact, ratio: 5.296 },
   Composio: { file: composio, ratio: 5.208 },
   Openbenchmarks: { file: openbenchmarks, ratio: 9.419 },
+  'Unsiloed AI': { file: unsiloed, ratio: 4.412 },
   // Investors in our clients, captured from each firm's own website.
   'Khosla Ventures': { file: vcKhosla, ratio: 8.463 },
   'Insight Partners': { file: vcInsight, ratio: 2.913 },

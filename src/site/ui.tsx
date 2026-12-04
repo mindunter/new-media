@@ -697,8 +697,8 @@ function useNarrow() {
 }
 
 // Node positions in percent of the stage: wide on desktop, tall on phones.
-const wide: [number, number][] = [[17, 20], [8, 50], [17, 80], [83, 20], [92, 50], [83, 80], [37, 10], [63, 10], [37, 90], [63, 90]]
-const tall: [number, number][] = [[27, 7], [73, 7], [14, 27], [86, 27], [14, 50], [86, 50], [14, 73], [86, 73], [27, 93], [73, 93]]
+const wide: [number, number][] = [[17, 20], [8, 50], [17, 80], [83, 20], [92, 50], [83, 80], [30, 8], [50, 8], [70, 8], [37, 92], [63, 92]]
+const tall: [number, number][] = [[27, 7], [73, 7], [14, 27], [86, 27], [14, 50], [86, 50], [14, 73], [86, 73], [18, 94], [50, 94], [82, 94]]
 
 /**
  * "AI companies we have launched" as a network: each client is a node linked to the
