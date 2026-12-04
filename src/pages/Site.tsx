@@ -6,7 +6,6 @@ import { brand, logoRow, posts, type Post } from '@/content'
 import { art } from '@/lib/paths'
 import { scrollToHash } from '@/lib/scroll'
 import { cn, prefersReducedMotion } from '@/lib/utils'
-import { SignalField } from '@/site/signal'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -134,10 +133,19 @@ function TopBar() {
 function Hero() {
   return (
     <section id="top" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden">
-      <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(60%_50%_at_50%_0%,rgb(40_90_220/0.28),transparent_70%),radial-gradient(40%_35%_at_80%_100%,rgb(120_80_255/0.18),transparent_70%)]" />
-      <div aria-hidden className="grid-lines absolute inset-0 -z-20" />
-      <SignalField className="absolute inset-x-0 bottom-0 -z-10 h-[46%] w-full" />
-      <div className="shell flex flex-1 flex-col items-center justify-center pt-28 pb-[24svh] text-center">
+      <motion.img
+        src={art('bg/moon.webp')}
+        alt=""
+        fetchPriority="high"
+        initial={{ opacity: 0, scale: 1.05 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 2.4, ease }}
+        className="absolute inset-x-0 top-[12%] -z-20 h-full w-full object-cover object-[50%_60%]"
+        style={{ maskImage: 'linear-gradient(180deg, transparent 0%, #000 14%)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 14%)' }}
+      />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0.45)_0%,rgb(0_0_0/0.08)_26%,rgb(0_0_0/0.08)_60%,rgb(0_0_0/0.75)_100%)]" />
+      {/* Words sit in the starfield, above the astronaut. */}
+      <div className="shell flex flex-1 flex-col items-center justify-start pt-28 pb-16 text-center sm:pt-[15svh]">
         <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[0.8rem] text-white/75">
           <span aria-hidden className="live-dot !size-1.5" /> Launch amplification on X for AI companies
         </motion.p>
