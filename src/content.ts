@@ -12,14 +12,14 @@ export const asOf = '4 Nov 2026'
 
 export const brand = {
   name: 'New Media',
-  email: 'hello@newmedia.example',
+  email: 'launchmarketinghq@gmail.com',
   /**
    * URL of the deployed Google Apps Script (see integrations/booking-apps-script.gs). When set, the
    * calendar creates a Google Calendar event with a Meet link. Until then, it opens a prefilled email.
    */
   bookingEndpoint: '',
   /** PLACEHOLDER: the Calendly booking page, e.g. https://calendly.com/<name>/30min. Until set, the booking card opens an email. */
-  calendly: '',
+  calendly: 'https://calendly.com/abhaykondi/30min',
   /**
    * PLACEHOLDER: where "Continue with X" sends people. X sign-in needs an X developer app and a small
    * server for the OAuth token exchange (it cannot run on GitHub Pages). Until set, the button is disabled.
@@ -75,10 +75,10 @@ export const clients = [
 ]
 
 /**
- * The flowing logo row. PLACEHOLDER: Artesia is left out until Abhay confirms which company it is and sends
- * the logo; add the file to src/assets/logos and ClientLogo.
+ * The client logo wall. PLACEHOLDER: Unscramble AI and Artesia are left out until Abhay sends their
+ * websites or logo files; add the file to src/assets/logos and ClientLogo.
  */
-export const logoRow = [...clients.map((c) => c.name), 'Composio']
+export const logoRow = ['Reactor', 'Composio', 'Interact AI', 'Sazabi', 'Runlayer', 'BackOps', 'Falconer', 'Charming', 'Beacon', 'Openbenchmarks']
 
 /** Partnership note, from the Interact AI relationship. */
 export const partner = {

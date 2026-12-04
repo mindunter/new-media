@@ -220,6 +220,14 @@
   animation-play-state: paused;
 }
 
+/* Faint engineering grid behind the hero, fading out towards the edges. */
+.grid-lines {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 80%);
+}
 /* Every figure on the site: Geist, tabular, slightly tighter. */
 .num {
   font-family: var(--font-num);

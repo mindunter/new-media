@@ -7,9 +7,17 @@ import entelligence from '@/assets/logos/entelligence-wordmark.svg'
 import falconer from '@/assets/logos/falconer.webp'
 import interact from '@/assets/logos/interact.svg'
 import mem0 from '@/assets/logos/mem0.webp'
+import openbenchmarks from '@/assets/logos/openbenchmarks.webp'
 import reactor from '@/assets/logos/reactor.webp'
 import runlayer from '@/assets/logos/runlayer.webp'
 import sazabi from '@/assets/logos/sazabi.webp'
+import vcAmplify from '@/assets/logos/vc-amplify.webp'
+import vcFelicis from '@/assets/logos/vc-felicis.webp'
+import vcGradient from '@/assets/logos/vc-gradient.webp'
+import vcInsight from '@/assets/logos/vc-insight.webp'
+import vcKhosla from '@/assets/logos/vc-khosla.webp'
+import vcMayfield from '@/assets/logos/vc-mayfield.webp'
+import vcPeakxv from '@/assets/logos/vc-peakxv.webp'
 import webcmd from '@/assets/logos/webcmd.webp'
 import { cn } from '@/lib/utils'
 
@@ -32,8 +40,17 @@ export const logos: Record<string, { file: string; ratio: number; mark?: string;
   Charming: { file: charming, ratio: 4.67 },
   webcmd: { file: webcmd, ratio: 5.426 },
   Mem0: { file: mem0, ratio: 4.025 },
-  'Interact AI': { file: interact, ratio: 4.592 },
+  'Interact AI': { file: interact, ratio: 5.296 },
   Composio: { file: composio, ratio: 5.208 },
+  Openbenchmarks: { file: openbenchmarks, ratio: 9.419 },
+  // Investors in our clients, captured from each firm's own website.
+  'Khosla Ventures': { file: vcKhosla, ratio: 8.463 },
+  'Insight Partners': { file: vcInsight, ratio: 2.913 },
+  Felicis: { file: vcFelicis, ratio: 4.542 },
+  'Peak XV': { file: vcPeakxv, ratio: 5.038 },
+  Mayfield: { file: vcMayfield, ratio: 4.463 },
+  'Amplify Partners': { file: vcAmplify, ratio: 3.506 },
+  'Gradient Ventures': { file: vcGradient, ratio: 8.031 },
   // From entelligence.ai: a 34px tile beside a 15.9px wordmark.
   'Entelligence AI': { file: entelligence, ratio: 5.5, mark: entelligenceMark, markScale: 2.14 },
 }
