@@ -53,7 +53,7 @@ export const XLogo = ({ className }: { className?: string }) => (
   </svg>
 )
 
-/** The New Media mark: an N cut out of a square. Drawn in the current text colour, so it works on any background. */
+/** The New Media mark: a lightning-stroke N cut out of a square. Drawn in the current text colour, so it works on any background. */
 export function Mark({ className }: { className?: string }) {
   const url = `url(${markUrl})`
   return <span aria-hidden className={cn('inline-block shrink-0 bg-current', className)} style={{ WebkitMask: `${url} center / contain no-repeat`, mask: `${url} center / contain no-repeat` }} />
