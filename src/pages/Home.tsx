@@ -20,10 +20,10 @@ export default function Home() {
   return (
     <>
       <PageHero tall align="top" img="moon" pos="50% 60%" title={copy.hero} sub={copy.sub} foot={<LogoFlow className="pb-4 text-white" />}>
-        <button type="button" onClick={() => open('launch')} className="h-11 rounded-full bg-white px-5 text-[0.95rem] font-semibold text-black transition-colors hover:bg-fill hover:text-white">
+        <button type="button" onClick={() => open('launch')} className="h-11 rounded-full bg-white px-4 text-[0.92rem] font-semibold text-black sm:px-5 sm:text-[0.95rem] transition-colors hover:bg-fill hover:text-white">
           Create launch
         </button>
-        <Button href="#launches" variant="outlineDark" size="md" arrow={false} className="text-white ring-white/30 hover:bg-white hover:text-black">
+        <Button href="#launches" variant="outlineDark" size="md" arrow={false} className="px-4 text-[0.92rem] text-white ring-white/30 hover:bg-white hover:text-black sm:px-5 sm:text-[0.95rem]">
           See launches
         </Button>
       </PageHero>

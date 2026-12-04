@@ -63,8 +63,8 @@ export function Mark({ className }: { className?: string }) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <Mark className="size-8" />
-      <span className="num text-[1.25rem] font-semibold tracking-[0.05em] uppercase">{brand.name}</span>
+      <Mark className="size-7 sm:size-8" />
+      <span className="num text-[1rem] font-semibold tracking-[0.04em] whitespace-nowrap uppercase min-[380px]:text-[1.12rem] sm:text-[1.25rem] sm:tracking-[0.05em]">{brand.name}</span>
     </span>
   )
 }
@@ -356,7 +356,7 @@ type HeroProps = {
  */
 export function PageHero({ img, title, sub, label, children, pos = '50% 50%', tall, align = 'center', foot }: HeroProps) {
   return (
-    <section className={cn('relative isolate flex flex-col overflow-hidden bg-black text-white', tall ? 'min-h-[100svh]' : 'min-h-[82svh]')}>
+    <section className={cn('relative isolate flex flex-col overflow-hidden bg-black text-white', tall ? 'min-h-[max(100svh,700px)] sm:min-h-[max(100svh,720px)]' : 'min-h-[82svh]')}>
       <motion.img
         src={art(`bg/${img}.webp`)}
         alt=""
@@ -365,10 +365,11 @@ export function PageHero({ img, title, sub, label, children, pos = '50% 50%', ta
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 2.4, ease }}
         style={{ objectPosition: pos }}
-        className="absolute inset-0 -z-20 h-full w-full object-cover"
+        // Phones: the photo starts lower, fading in at its top edge, so the astronaut stands clear of the words.
+        className="absolute inset-x-0 top-0 -z-20 h-full w-full object-cover max-sm:top-[14%] max-sm:[mask-image:linear-gradient(180deg,transparent,#000_14%)]"
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0.45)_0%,rgb(0_0_0/0.08)_26%,rgb(0_0_0/0.08)_60%,rgb(0_0_0/0.7)_100%)]" />
-      <div className={cn('shell flex w-full flex-1 flex-col items-center pt-32 pb-16 text-center', { top: 'justify-start sm:pt-[17svh]', center: 'justify-center', low: 'justify-end sm:pb-[9svh]' }[align])}>
+      <div className={cn('shell flex w-full flex-1 flex-col items-center pt-32 pb-16 text-center', { top: 'justify-start sm:pt-[max(17svh,7.5rem)]', center: 'justify-center', low: 'justify-end sm:pb-[9svh]' }[align])}>
         {label && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.2 }} className="mono-label mb-5 flex items-center gap-2 !text-white/75">
             {label}
@@ -378,13 +379,13 @@ export function PageHero({ img, title, sub, label, children, pos = '50% 50%', ta
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease, delay: 0.15 }}
-          className="display max-w-[18ch] text-[clamp(2rem,4vw,3.25rem)] leading-[1.06] tracking-[-0.04em] text-balance [text-shadow:0_2px_30px_rgb(0_0_0/0.35)]"
+          className="display max-w-[18ch] text-[clamp(1.8rem,4vw,3.25rem)] leading-[1.06] 2xl:text-[3.9rem] tracking-[-0.04em] text-balance [text-shadow:0_2px_30px_rgb(0_0_0/0.35)]"
         >
           {title}
         </motion.h1>
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.35 }} className="flex flex-col items-center">
-          {sub && <p className="mt-5 max-w-[34rem] text-[0.98rem] leading-relaxed text-pretty text-white/80 [text-shadow:0_1px_20px_rgb(0_0_0/0.4)] sm:text-[1.04rem]">{sub}</p>}
-          {children && <div className="mt-8 flex flex-wrap items-center justify-center gap-3">{children}</div>}
+          {sub && <p className="mt-4 max-w-[34rem] text-[0.92rem] leading-relaxed text-pretty text-white/80 [text-shadow:0_1px_20px_rgb(0_0_0/0.4)] sm:mt-5 sm:text-[1.04rem] 2xl:max-w-[40rem] 2xl:text-[1.15rem]">{sub}</p>}
+          {children && <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:gap-3">{children}</div>}
         </motion.div>
       </div>
       {foot}
