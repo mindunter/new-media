@@ -5,9 +5,11 @@
 # name X_BEARER_TOKEN. X bills per post read; X_MONTHLY_READS caps the month.
 name: Launch scout
 
+# Paused: the launch directory was taken off the site (December 2026). Restore the
+# schedule below to run it every 15 minutes again. It can still be run by hand.
 on:
-  schedule:
-    - cron: '*/15 * * * *'
+  # schedule:
+  #   - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
