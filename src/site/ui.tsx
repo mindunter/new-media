@@ -62,7 +62,7 @@ export function Mark({ className }: { className?: string }) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <Mark className="h-9 w-[2.95rem]" />
+      <Mark className="h-[1.46rem] w-[1.92rem]" />
       <span className="num text-[1.25rem] font-semibold tracking-[0.05em] uppercase">{brand.name}</span>
     </span>
   )
