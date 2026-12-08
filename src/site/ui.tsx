@@ -8,7 +8,6 @@ import { brand, logoRow, posts, type Post } from '@/content'
 import { art } from '@/lib/paths'
 import { scrollToHash } from '@/lib/scroll'
 import { cn, prefersReducedMotion } from '@/lib/utils'
-import { Cosmos } from './cosmos'
 
 export const ease = [0.16, 1, 0.3, 1] as const
 export const byViews = [...posts].sort((a, b) => b.views - a.views)
@@ -56,6 +55,13 @@ export function Wordmark({ className }: { className?: string }) {
 export const go = (href: string) => (e: React.MouseEvent) => {
   e.preventDefault()
   scrollToHash(href)
+}
+
+/** Moves a card's light (see .spot in index.css) with the pointer. */
+export const spotlight = (e: React.PointerEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
 }
 
 /** Counts up to `to` once it scrolls into view. */
@@ -157,7 +163,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.45, ease }}
             data-lenis-prevent
-            className="relative max-h-[92svh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-white/10 bg-surface p-6 shadow-[0_40px_120px_-30px_rgb(107_77_255/0.45)] sm:p-8"
+            className="relative max-h-[92svh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-white/10 bg-[#0e0e10] p-6 shadow-[0_40px_120px_-30px_rgb(107_77_255/0.45)] sm:p-8"
           >
             <button type="button" onClick={onClose} aria-label="Close" className="absolute top-4 right-4 grid size-9 place-items-center rounded-full bg-white/10 text-muted transition-colors hover:text-fg">
               <Close size={17} />
@@ -262,7 +268,7 @@ export function Footer() {
   const col = 'flex flex-col gap-2.5 text-[0.8rem] text-white/70'
   const head = 'mb-1 text-[0.8rem] font-semibold text-fg'
   return (
-    <footer className="border-t border-white/10 bg-black">
+    <footer className="border-t border-white/10 bg-black/70 backdrop-blur-xl">
       <div className="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div className="flex flex-col items-start gap-4">
           <Wordmark />
@@ -321,8 +327,7 @@ export function Hero() {
   const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0])
   const y = useTransform(scrollYProgress, [0, 1], [0, 90])
   return (
-    <section ref={ref} id="top" aria-labelledby="hero-title" className="relative isolate flex min-h-[max(100svh,620px)] flex-col overflow-hidden bg-black">
-      <Cosmos className="absolute inset-0 -z-10 h-full w-full" />
+    <section ref={ref} id="top" aria-labelledby="hero-title" className="relative isolate flex min-h-[max(100svh,620px)] flex-col overflow-hidden">
       <motion.div style={{ scale, opacity, y }} className="shell flex w-full flex-1 flex-col items-center justify-center pt-24 pb-28 text-center sm:pt-24 sm:pb-36 [@media(max-height:520px)]:!pt-16 [@media(max-height:520px)]:!pb-20">
         <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, ease, delay: 0.1 }} className="ignite text-[1.05rem] font-semibold tracking-[-0.01em] sm:text-[1.25rem] [@media(max-height:520px)]:hidden">
           {brand.name}
@@ -339,7 +344,7 @@ export function Hero() {
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, ease, delay: 0.55 }} className="flex flex-col items-center">
           <p className="mt-5 max-w-[36rem] text-[0.95rem] leading-snug font-medium text-pretty text-white/70 sm:mt-7 sm:text-[1.25rem] [@media(max-height:520px)]:!mt-3 [@media(max-height:520px)]:!text-[0.95rem]">{copy.sub}</p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 sm:mt-9 [@media(max-height:520px)]:!mt-5">
-            <button type="button" onClick={() => open('launch')} className="h-12 rounded-full bg-white px-6 text-[1rem] font-medium text-black transition-transform duration-300 hover:scale-[1.03]">
+            <button type="button" onClick={() => open('launch')} className="h-12 rounded-full bg-white px-6 text-[1rem] font-medium text-black shadow-[0_0_0_1px_rgb(255_255_255/0.4),0_10px_50px_-6px_rgb(165_147_255/0.65)] transition-[transform,box-shadow] duration-500 hover:scale-[1.04] hover:shadow-[0_0_0_1px_rgb(255_255_255/0.6),0_14px_70px_-4px_rgb(255_138_92/0.7)]">
               Create launch
             </button>
             <a href="#launches" onClick={go('#launches')} className="group flex items-center gap-0.5 text-[1.05rem] text-accent hover:underline">
@@ -389,7 +394,7 @@ const figures = [
 /** The numbers, very large, with room around each. */
 export function Figures() {
   return (
-    <section aria-labelledby="figures-title" className="relative overflow-hidden bg-black py-28 sm:py-44">
+    <section aria-labelledby="figures-title" className="relative overflow-hidden py-28 sm:py-44">
       <div aria-hidden className="absolute top-1/2 left-1/2 h-[60%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(107_77_255/0.16),transparent)]" />
       <div className="shell relative">
         <Heading id="figures-title" label="By the numbers">
@@ -434,7 +439,7 @@ export function PostCard({ p }: { p: Post }) {
     else v.pause()
   }, [seen])
   return (
-    <article className="flex h-full flex-col rounded-[28px] bg-surface p-6">
+    <article onPointerMove={spotlight} className="glass spot flex h-full flex-col rounded-[28px] p-6">
       <div className="flex items-center gap-3">
         <Avatar p={p} />
         <div className="min-w-0 flex-1 leading-tight">
@@ -488,7 +493,7 @@ export function BookPanel({ compact: small }: { compact?: boolean }) {
 /** A launch post in the scrolling wall: author, words, picture, views. Not a link. */
 function PostTile({ p, fluid }: { p: Post; fluid?: boolean }) {
   return (
-    <article className={cn('flex shrink-0 flex-col rounded-[24px] bg-surface p-5', fluid ? 'h-full w-full' : 'w-[272px] sm:w-[340px]')}>
+    <article onPointerMove={spotlight} className={cn('glass spot flex shrink-0 flex-col rounded-[24px] p-5', fluid ? 'h-full w-full' : 'w-[272px] sm:w-[340px]')}>
       <div className="flex items-center gap-3">
         <Avatar p={p} />
         <div className="min-w-0 flex-1 leading-tight">
@@ -526,7 +531,7 @@ function PostTile({ p, fluid }: { p: Post; fluid?: boolean }) {
 export function PostStream() {
   const rows = [byViews.filter((_, k) => k % 2 === 0), byViews.filter((_, k) => k % 2 === 1)]
   return (
-    <section aria-labelledby="posts-title" className="overflow-hidden bg-black py-28 sm:py-40">
+    <section aria-labelledby="posts-title" className="overflow-hidden py-28 sm:py-40">
       <div className="shell">
         <Heading id="posts-title" label="The feed">
           Every launch in the feed
@@ -553,7 +558,7 @@ export function PostStream() {
 export function LaunchReel({ list }: { list: Post[] }) {
   const [all, setAll] = useState(false)
   return (
-    <section id="launches" aria-labelledby="launches-title" className="overflow-hidden bg-black py-28 sm:py-40">
+    <section id="launches" aria-labelledby="launches-title" className="overflow-hidden py-28 sm:py-40">
       <div className="shell">
         <Heading
           id="launches-title"
@@ -564,7 +569,7 @@ export function LaunchReel({ list }: { list: Post[] }) {
               aria-expanded={all}
               aria-controls="all-launches"
               onClick={() => setAll((v) => !v)}
-              className="flex h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-[0.95rem] font-medium backdrop-blur transition-colors hover:bg-white/15 aria-expanded:bg-white aria-expanded:text-black"
+              className="glass flex h-11 items-center gap-2 rounded-full px-5 text-[0.95rem] font-medium transition-colors hover:bg-white/15 aria-expanded:bg-white aria-expanded:text-black"
             >
               {all ? 'Hide all launches' : 'View all launches'}
               <span className="num opacity-60">{posts.length}</span>
@@ -655,7 +660,7 @@ export function ClientNetwork() {
   const pts = narrow ? tall : wide
   const [hover, setHover] = useState<string | null>(null)
   return (
-    <section id="clients" aria-labelledby="clients-title" className="relative overflow-hidden bg-black py-28 sm:py-40">
+    <section id="clients" aria-labelledby="clients-title" className="relative overflow-hidden py-28 sm:py-40">
       <div className="shell">
         <Heading id="clients-title" label="Clients">
           AI companies we have launched
@@ -727,11 +732,7 @@ export function ClientNetwork() {
 export function Launch() {
   const steps = ['Pick a time, shown in your time zone', 'Bring your launch and your date', 'Leave with a plan for launch hour']
   return (
-    <section id="book" aria-labelledby="book-title" className="relative isolate overflow-hidden bg-black pt-60 pb-24 sm:pt-48 sm:pb-36">
-      {/* The rim sits a fixed distance from the top, above the words, whatever the section's height. */}
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[900px] [mask-image:linear-gradient(180deg,#000_70%,transparent)] sm:h-[1500px]">
-        <Cosmos horizon="top" className="h-full w-full" />
-      </div>
+    <section id="book" aria-labelledby="book-title" className="relative isolate overflow-hidden pt-60 pb-24 sm:pt-48 sm:pb-36">
       <div className="shell">
         <Rise className="flex flex-col items-center text-center">
           <p className="ignite text-[1rem] font-semibold sm:text-[1.15rem]">Book a call</p>
@@ -751,7 +752,7 @@ export function Launch() {
           </ol>
         </Rise>
         <Rise delay={0.15} className="mx-auto mt-16 max-w-[1040px]">
-          <div className="rounded-[32px] border border-white/10 bg-[#0b0b0c]/80 p-2 shadow-[0_60px_160px_-40px_rgb(107_77_255/0.5)] backdrop-blur-xl">
+          <div className="glass rounded-[32px] p-2 shadow-[0_60px_160px_-40px_rgb(107_77_255/0.55)]">
             {brand.calendly ? (
               <iframe
                 title="Book a call on Calendly"

@@ -20,7 +20,7 @@ export default function Home() {
       <Figures />
       <LaunchReel list={selected} />
 
-      <section aria-labelledby="process-title" className="bg-black py-28 sm:py-40">
+      <section aria-labelledby="process-title" className="py-28 sm:py-40">
         <div className="shell">
           <SectionHead id="process-title" label="Orchestration" title="One launch hour, engineered" note="Two weeks of preparation for the hour that sets your reach." />
           <Rise className="mx-auto mt-16 max-w-5xl sm:mt-24">

@@ -4,6 +4,7 @@ import { BrowserRouter, HashRouter, Route, Routes } from 'react-router'
 import { basename, useHashRouting } from './lib/paths'
 import { startSmoothScroll } from './lib/scroll'
 import Home from './pages/Home'
+import { Sky } from './site/cosmos'
 import { Dialogs, Footer, TopBar } from './site/ui'
 
 // One page for now; more pages once there is content for them (agreed with Abhay).
@@ -13,6 +14,7 @@ function Shell() {
       <a href="#main" className="sr-only z-[200] rounded-full bg-deep px-4 py-2 text-on-deep focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
         Skip to content
       </a>
+      <Sky />
       <TopBar />
       <main id="main">
         <Routes>
