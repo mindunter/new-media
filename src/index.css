@@ -4,55 +4,36 @@
 @custom-variant dark (&:where(:root[data-theme='dark'] *));
 
 /*
- * Brand tokens: the Masthead identity. Paper and ink, with one signal orange.
- * The site reads like a newsroom for launches: a serif masthead, ruled columns,
- * monospace datelines. Dark is the "ink edition" of the same paper.
+ * Brand tokens: deep space, Apple-style. Pure black, soft white type, Apple greys,
+ * and one "ignition" gradient (blue to violet to ember) for the few words and
+ * figures that matter. The site is dark only; both theme keys carry the same values.
  *
- * base / surface   paper and the slightly lighter sheet for cards
- * fg / muted       ink and secondary ink
- * line             hairline rules; rule is the full-strength ink rule
- * deep             ink bands (ticker, booking)
- * accent           orange for text and lines (darkened on paper so small text passes)
- * fill             orange for fills, dark enough that white text passes
+ * base / surface   black and the raised card grey
+ * fg / muted       near-white text and Apple's secondary grey
+ * accent           violet for links and small highlights
+ * fill             violet for fills, dark enough that white text passes
  */
-:root {
-  --base: #f1ede4;
-  --surface: #f8f5ee;
-  --fg: #141210;
-  --muted: #5f5950;
-  --line: #cfc8ba;
-  --rule: #141210;
-  --deep: #141210;
-  --deep-2: #221f1b;
-  --on-deep: #f1ede4;
-  --on-deep-muted: #a8a296;
-  --accent: #c43a0d;
-  --accent-2: #c43a0d;
-  --accent-3: #c43a0d;
-  --fill: #cf3d0e;
-  --soft: #ff7a4d;
-  --live: #cf3d0e;
-  --dot: 20, 18, 16;
-  color-scheme: light;
-}
-:root[data-theme='dark'] {
-  --base: #141210;
-  --surface: #1c1a17;
-  --fg: #f1ede4;
-  --muted: #a8a296;
-  --line: #3b3731;
-  --rule: #f1ede4;
-  --deep: #0b0a09;
-  --deep-2: #1c1a17;
-  --on-deep: #f1ede4;
-  --on-deep-muted: #a8a296;
-  --accent: #ff7a4d;
-  --accent-2: #ff7a4d;
-  --accent-3: #ff7a4d;
-  --fill: #cf3d0e;
-  --soft: #ff9a75;
-  --live: #ff7a4d;
-  --dot: 241, 237, 228;
+:root,
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+  --base: #000000;
+  --surface: #111113;
+  --surface-2: #1c1c1f;
+  --fg: #f5f5f7;
+  --muted: #86868b;
+  --line: rgb(255 255 255 / 0.1);
+  --rule: rgb(255 255 255 / 0.16);
+  --deep: #000000;
+  --deep-2: #111113;
+  --on-deep: #f5f5f7;
+  --on-deep-muted: #a1a1a6;
+  --accent: #a593ff;
+  --accent-2: #6ea8ff;
+  --accent-3: #ff8a5c;
+  --fill: #6b4dff;
+  --soft: #c7bcff;
+  --live: #a593ff;
+  --dot: 245, 245, 247;
   color-scheme: dark;
 }
 
@@ -73,16 +54,15 @@
   --color-live: var(--live);
   --color-line: var(--line);
   --color-rule: var(--rule);
+  --color-surface-2: var(--surface-2);
 }
 
 @theme {
-  --font-sans: 'Inter Tight Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  /* The masthead serif: headlines, section titles and every big figure. */
-  --font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
-  --font-num: 'Instrument Serif', 'Times New Roman', Georgia, serif;
-  --font-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
-  /* Datelines, labels, nav: the wire-copy voice. */
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+  --font-num: var(--font-display);
+  --font-serif: var(--font-display);
+  --font-mono: var(--font-sans);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -103,7 +83,7 @@
       color 0.3s;
   }
   ::selection {
-    background: var(--fill);
+    background: #6b4dff;
     color: #fff;
   }
   :focus-visible {
@@ -116,18 +96,26 @@
 }
 
 @layer components {
-  .display {
+  /* Apple-style headline: heavy, tight, optical display cut of Inter. */
+  .display,
+  .headline {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.015em;
-    line-height: 1;
+    font-weight: 650;
+    font-optical-sizing: auto;
+    letter-spacing: -0.045em;
+    line-height: 1.03;
     text-wrap: balance;
+  }
+  /* The ignition gradient, for the few words and figures that matter. */
+  .ignite {
+    background: linear-gradient(95deg, #6ea8ff 0%, #a593ff 42%, #ff8a5c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   /* Serif accent: used for a few emphasised phrases, numbers and long-form text. */
   .serif {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
   }
   .shell {
     margin-inline: auto;
@@ -190,11 +178,9 @@
 
 /* Small monospace label, the one-page site's section marker. */
 .mono-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--muted);
 }
 /* Dashed guides down both edges of the content column. */
@@ -223,17 +209,10 @@
   animation-play-state: paused;
 }
 
-/* Every big figure on the site: the masthead serif. */
-.num {
-  font-family: var(--font-num);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-/* Small figures and datelines: monospace, tabular. */
+/* Figures: tabular, so counters do not jitter. */
+.num,
 .mono {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
 }
 /* A soft light that follows the pointer across a card. Set by useSpotlight. */
 .spot {
@@ -276,6 +255,10 @@
 }
 
 /* A signal leaving the hub for a client node (see ClientNetwork). */
+/* The hub breathes slowly, like a light seen through haze. */
+.hub-glow {
+  animation: breathe 6s ease-in-out infinite;
+}
 .net-pulse {
   animation: net-pulse 7s ease-in-out infinite;
   opacity: 0;

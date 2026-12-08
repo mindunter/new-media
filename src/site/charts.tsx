@@ -99,30 +99,39 @@ export function LaunchCurve({ phases, className }: { phases: { n: string; title:
   return (
     <div ref={ref} className={className} onPointerLeave={() => setHeld(false)}>
       <div className="relative">
-        <svg viewBox="0 0 1000 300" preserveAspectRatio="none" className="h-44 w-full sm:h-56" aria-hidden>
+        <svg viewBox="0 0 1000 300" preserveAspectRatio="none" className="h-52 w-full sm:h-72" aria-hidden>
           <defs>
             <linearGradient id="lc-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--accent)" stopOpacity="0.18" />
-              <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+              <stop offset="0" stopColor="#a593ff" stopOpacity="0.35" />
+              <stop offset="1" stopColor="#a593ff" stopOpacity="0" />
             </linearGradient>
+            <linearGradient id="lc-line" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#6ea8ff" />
+              <stop offset="0.5" stopColor="#a593ff" />
+              <stop offset="1" stopColor="#ff8a5c" />
+            </linearGradient>
+            <filter id="lc-glow" x="-10%" y="-30%" width="120%" height="160%">
+              <feGaussianBlur stdDeviation="6" />
+            </filter>
             <clipPath id="lc-clip">
               <motion.rect x="0" y="0" height="300" initial={{ width: 0 }} animate={{ width: seen ? 1000 : 0 }} transition={{ duration: 2, ease: [0.16, 1, 0.3, 1] }} />
             </clipPath>
           </defs>
           {phases.map((_, k) => (
-            <rect key={k} x={bounds[k]} y="0" width={bounds[k + 1] - bounds[k]} height="300" className="transition-[fill-opacity] duration-500" fill="var(--fg)" fillOpacity={active === k ? 0.05 : 0} />
+            <rect key={k} x={bounds[k]} y="0" width={bounds[k + 1] - bounds[k]} height="300" className="transition-[fill-opacity] duration-500" fill="#a593ff" fillOpacity={active === k ? 0.07 : 0} />
           ))}
           {bounds.slice(1, -1).map((x) => (
-            <line key={x} x1={x} x2={x} y1="0" y2="300" stroke="var(--line)" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
+            <line key={x} x1={x} x2={x} y1="0" y2="300" stroke="rgb(255 255 255 / 0.12)" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
           ))}
           <g clipPath="url(#lc-clip)">
             <path d={area} fill="url(#lc-fill)" />
-            <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            <path d={path} fill="none" stroke="url(#lc-line)" strokeWidth="8" opacity="0.55" filter="url(#lc-glow)" />
+            <path d={path} fill="none" stroke="url(#lc-line)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
           </g>
         </svg>
-        <span className="mono absolute top-1 left-[54.8%] -translate-x-1/2 bg-fill px-2 py-0.5 text-[0.66rem] font-medium text-white uppercase">hour 1</span>
+        <span className="absolute top-0 left-[54.8%] -translate-x-1/2 rounded-full bg-white px-2.5 py-0.5 text-[0.72rem] font-semibold text-black">Hour 1</span>
       </div>
-      <div className="grid grid-cols-4 border-t-[1.5px] border-rule">
+      <div className="mt-2 grid grid-cols-4 border-t border-white/10">
         {phases.map((p, k) => (
           <button
             key={p.n}
@@ -137,17 +146,17 @@ export function LaunchCurve({ phases, className }: { phases: { n: string; title:
             }}
             onClick={() => setActive(k)}
             aria-pressed={active === k}
-            className={cn('border-line pt-4 pr-3 text-left transition-colors', k > 0 && 'border-l pl-3 sm:pl-4', active === k ? 'text-fg' : 'text-muted hover:text-fg')}
+            className={cn('pt-5 pr-3 text-left transition-colors', k > 0 && 'pl-3 sm:pl-4', active === k ? 'text-fg' : 'text-muted hover:text-fg')}
           >
-            <span className="mono block text-[0.7rem]">{p.n}</span>
-            <span className="mt-1 block text-[0.95rem] font-semibold">{p.title}</span>
+            <span className={cn('num block text-[0.8rem] font-medium', active === k && 'ignite')}>{p.n}</span>
+            <span className="mt-1 block text-[1rem] font-semibold sm:text-[1.15rem]">{p.title}</span>
           </button>
         ))}
       </div>
-      <p className="mt-6 min-h-[3rem] max-w-xl text-[0.95rem] text-muted" aria-live="polite">
+      <p className="mt-8 min-h-[3.5rem] max-w-2xl text-[1.05rem] leading-snug text-white/75 sm:text-[1.2rem]" aria-live="polite">
         {phases[active].body}
       </p>
-      <p className="mt-2 text-[0.72rem] text-muted/70">Illustrative curve.</p>
+      <p className="mt-3 text-[0.75rem] text-muted">Illustrative curve.</p>
     </div>
   )
 }

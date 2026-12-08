@@ -8,13 +8,10 @@
       name="description"
       content="New Media runs launch amplification on X for AI companies: 100M+ views across 30+ launches, for teams backed by Khosla Ventures, Insight Partners and Felicis."
     />
-    <meta name="theme-color" content="#f1ede4" />
+    <meta name="theme-color" content="#000000" />
     <script>
-      // Paper unless the visitor chose the ink edition. Applied before first paint.
-      try {
-        var t = localStorage.getItem('nm-theme')
-        document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'
-      } catch (e) {}
+      // The site is dark only.
+      document.documentElement.dataset.theme = 'dark'
     </script>
     <meta property="og:title" content="New Media" />
     <meta property="og:description" content="Launch amplification on X for AI companies." />

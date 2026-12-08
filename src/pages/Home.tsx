@@ -1,7 +1,6 @@
-import { Reveal } from '@/components/Reveal'
 import { posts } from '@/content'
 import { LaunchCurve } from '@/site/charts'
-import { BackersStrip, ClientNetwork, copy, go, Launch, LaunchReel, Masthead, PostStream, SectionHead, useDialog } from '@/site/ui'
+import { BackersStrip, ClientNetwork, copy, Figures, Hero, Launch, LaunchReel, PostStream, Rise, SectionHead } from '@/site/ui'
 
 /** Selected launches, in the order of the links Abhay shared. */
 const selected = [
@@ -15,26 +14,18 @@ const selected = [
 ].map((id) => posts.find((p) => p.id === id)!)
 
 export default function Home() {
-  const open = useDialog()
   return (
     <>
-      <Masthead>
-        <button type="button" onClick={() => open('launch')} className="h-12 bg-fill px-5 text-[0.95rem] font-semibold text-white transition-colors hover:bg-fg hover:text-page">
-          Create launch
-        </button>
-        <a href="#launches" onClick={go('#launches')} className="flex h-12 items-center border-[1.5px] border-rule px-5 text-[0.95rem] font-semibold transition-colors hover:bg-fg hover:text-page">
-          See launches
-        </a>
-      </Masthead>
-
+      <Hero />
+      <Figures />
       <LaunchReel list={selected} />
 
-      <section aria-labelledby="process-title" className="py-14 sm:py-20">
-        <div className="shell grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
-          <Reveal>
-            <SectionHead id="process-title" n="02" label="Orchestration" title="One launch hour, engineered" note="Two weeks of preparation for the hour that sets your reach." />
-          </Reveal>
-          <LaunchCurve phases={copy.steps} />
+      <section aria-labelledby="process-title" className="bg-black py-28 sm:py-40">
+        <div className="shell">
+          <SectionHead id="process-title" label="Orchestration" title="One launch hour, engineered" note="Two weeks of preparation for the hour that sets your reach." />
+          <Rise className="mx-auto mt-16 max-w-5xl sm:mt-24">
+            <LaunchCurve phases={copy.steps} />
+          </Rise>
         </div>
       </section>
 
