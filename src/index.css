@@ -4,52 +4,55 @@
 @custom-variant dark (&:where(:root[data-theme='dark'] *));
 
 /*
- * Brand tokens: one dark (ink), one bold colour (sky blue), plus white.
- * Change --fill and --accent here to rebrand the whole site.
+ * Brand tokens: the Masthead identity. Paper and ink, with one signal orange.
+ * The site reads like a newsroom for launches: a serif masthead, ruled columns,
+ * monospace datelines. Dark is the "ink edition" of the same paper.
  *
- * base / surface   page background and raised cards
- * fg / muted       body text and secondary text
- * deep             dark bands
- * accent           bold colour for text and lines, lightened in dark mode for contrast
- * fill             bold colour for fills, constant so white text always passes
- * soft             tint of the bold colour for accents on dark bands
+ * base / surface   paper and the slightly lighter sheet for cards
+ * fg / muted       ink and secondary ink
+ * line             hairline rules; rule is the full-strength ink rule
+ * deep             ink bands (ticker, booking)
+ * accent           orange for text and lines (darkened on paper so small text passes)
+ * fill             orange for fills, dark enough that white text passes
  */
 :root {
-  --base: #f6f4ef;
-  --surface: #fdfcf9;
-  --fg: #11131b;
-  --muted: #555a68;
-  --line: #ddd8cc;
-  --deep: #11131b;
-  --deep-2: #1d202b;
-  --on-deep: #f6f4ef;
-  --on-deep-muted: #b9bdc9;
-  --accent: #1559d6;
-  --accent-2: #1559d6;
-  --accent-3: #1559d6;
-  --fill: #1668e8;
-  --soft: #a9d3ff;
-  --live: #1668e8;
-  --dot: 17, 19, 27;
+  --base: #f1ede4;
+  --surface: #f8f5ee;
+  --fg: #141210;
+  --muted: #5f5950;
+  --line: #cfc8ba;
+  --rule: #141210;
+  --deep: #141210;
+  --deep-2: #221f1b;
+  --on-deep: #f1ede4;
+  --on-deep-muted: #a8a296;
+  --accent: #c43a0d;
+  --accent-2: #c43a0d;
+  --accent-3: #c43a0d;
+  --fill: #cf3d0e;
+  --soft: #ff7a4d;
+  --live: #cf3d0e;
+  --dot: 20, 18, 16;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --base: #070708;
-  --surface: #111113;
-  --fg: #f4f4f2;
-  --muted: #a3a3a8;
-  --line: #26262b;
-  --deep: #111113;
-  --deep-2: #1b1b1f;
-  --on-deep: #f4f4f2;
-  --on-deep-muted: #b9bdc9;
-  --accent: #86b6ff;
-  --accent-2: #86b6ff;
-  --accent-3: #86b6ff;
-  --fill: #1668e8;
-  --soft: #bfe0ff;
-  --live: #86b6ff;
-  --dot: 243, 241, 236;
+  --base: #141210;
+  --surface: #1c1a17;
+  --fg: #f1ede4;
+  --muted: #a8a296;
+  --line: #3b3731;
+  --rule: #f1ede4;
+  --deep: #0b0a09;
+  --deep-2: #1c1a17;
+  --on-deep: #f1ede4;
+  --on-deep-muted: #a8a296;
+  --accent: #ff7a4d;
+  --accent-2: #ff7a4d;
+  --accent-3: #ff7a4d;
+  --fill: #cf3d0e;
+  --soft: #ff9a75;
+  --live: #ff7a4d;
+  --dot: 241, 237, 228;
   color-scheme: dark;
 }
 
@@ -69,15 +72,17 @@
   --color-soft: var(--soft);
   --color-live: var(--live);
   --color-line: var(--line);
+  --color-rule: var(--rule);
 }
 
 @theme {
-  --font-sans: 'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-display: 'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  /* Figures and the placeholder wordmark: a tighter, technical sans. */
-  --font-num: 'Geist Variable', 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-sans: 'Inter Tight Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* The masthead serif: headlines, section titles and every big figure. */
+  --font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --font-num: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  /* Datelines, labels, nav: the wire-copy voice. */
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -92,7 +97,6 @@
     background: var(--base);
     color: var(--fg);
     font-family: var(--font-sans);
-    font-feature-settings: 'cv11', 'ss01';
     overflow-x: clip;
     transition:
       background-color 0.3s,
@@ -105,7 +109,6 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 4px;
   }
   button {
     cursor: pointer;
@@ -115,9 +118,9 @@
 @layer components {
   .display {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 0.98;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1;
     text-wrap: balance;
   }
   /* Serif accent: used for a few emphasised phrases, numbers and long-form text. */
@@ -187,8 +190,8 @@
 
 /* Small monospace label, the one-page site's section marker. */
 .mono-label {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -220,20 +223,17 @@
   animation-play-state: paused;
 }
 
-/* Faint engineering grid behind the hero, fading out towards the edges. */
-.grid-lines {
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 80%);
-}
-/* Every figure on the site: Geist, tabular, slightly tighter. */
+/* Every big figure on the site: the masthead serif. */
 .num {
   font-family: var(--font-num);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+/* Small figures and datelines: monospace, tabular. */
+.mono {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum', 'ss01';
-  letter-spacing: -0.035em;
+  letter-spacing: 0.02em;
 }
 /* A soft light that follows the pointer across a card. Set by useSpotlight. */
 .spot {
@@ -318,37 +318,6 @@ html.lenis body {
   to {
     transform: translateX(-50%);
   }
-}
-
-/* Dream haze over the sky: blush light at the horizon, a washed-out glow, and fine grain. */
-.dream-haze {
-  background:
-    radial-gradient(70% 46% at 76% 30%, rgb(255 255 255 / 0.28), transparent 70%),
-    linear-gradient(180deg, transparent 34%, rgb(255 214 236 / 0.34) 72%, rgb(255 238 214 / 0.62) 100%);
-}
-/* Keep the haze off the headline side, so white text stays crisp. */
-@media (min-width: 1024px) {
-  .dream-haze {
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.45) 42%, #000 62%);
-  }
-}
-@media (max-width: 1023px) {
-  .dream-haze {
-    mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.2) 55%, #000 85%);
-  }
-}
-.dream-haze::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.1;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-:root[data-theme='dark'] .dream-haze {
-  background:
-    radial-gradient(70% 46% at 76% 30%, rgb(190 170 255 / 0.2), transparent 70%),
-    linear-gradient(180deg, transparent 34%, rgb(150 120 230 / 0.26) 72%, rgb(235 160 215 / 0.3) 100%);
 }
 
 /* Rows of X posts drift sideways and stop while someone reads one. */

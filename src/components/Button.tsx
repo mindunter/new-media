@@ -7,7 +7,7 @@ import { scrollToHash } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 const button = cva(
-  'group inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors duration-200 select-none',
+  'group inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-colors duration-200 select-none',
   {
     variants: {
       variant: {

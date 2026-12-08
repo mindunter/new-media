@@ -1,8 +1,7 @@
-import { Button } from '@/components/Button'
 import { Reveal } from '@/components/Reveal'
 import { posts } from '@/content'
 import { LaunchCurve } from '@/site/charts'
-import { BackersStrip, ClientNetwork, copy, Figures, Launch, LaunchReel, LogoFlow, PageHero, PostStream, SectionHead, useDialog } from '@/site/ui'
+import { BackersStrip, ClientNetwork, copy, go, Launch, LaunchReel, Masthead, PostStream, SectionHead, useDialog } from '@/site/ui'
 
 /** Selected launches, in the order of the links Abhay shared. */
 const selected = [
@@ -19,22 +18,21 @@ export default function Home() {
   const open = useDialog()
   return (
     <>
-      <PageHero tall align="top" img="moon" pos="50% 60%" title={copy.hero} sub={copy.sub} foot={<LogoFlow className="pb-4 text-white" />}>
-        <button type="button" onClick={() => open('launch')} className="h-11 rounded-full bg-white px-4 text-[0.92rem] font-semibold text-black sm:px-5 sm:text-[0.95rem] transition-colors hover:bg-fill hover:text-white">
+      <Masthead>
+        <button type="button" onClick={() => open('launch')} className="h-12 bg-fill px-5 text-[0.95rem] font-semibold text-white transition-colors hover:bg-fg hover:text-page">
           Create launch
         </button>
-        <Button href="#launches" variant="outlineDark" size="md" arrow={false} className="px-4 text-[0.92rem] text-white ring-white/30 hover:bg-white hover:text-black sm:px-5 sm:text-[0.95rem]">
+        <a href="#launches" onClick={go('#launches')} className="flex h-12 items-center border-[1.5px] border-rule px-5 text-[0.95rem] font-semibold transition-colors hover:bg-fg hover:text-page">
           See launches
-        </Button>
-      </PageHero>
+        </a>
+      </Masthead>
 
-      <Figures />
       <LaunchReel list={selected} />
 
-      <section aria-labelledby="process-title" className="border-t border-line py-20 sm:py-24">
+      <section aria-labelledby="process-title" className="py-14 sm:py-20">
         <div className="shell grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
           <Reveal>
-            <SectionHead id="process-title" label="Orchestration" title="One launch hour, engineered" note="Two weeks of preparation for the hour that sets your reach." />
+            <SectionHead id="process-title" n="02" label="Orchestration" title="One launch hour, engineered" note="Two weeks of preparation for the hour that sets your reach." />
           </Reveal>
           <LaunchCurve phases={copy.steps} />
         </div>

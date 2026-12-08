@@ -4,7 +4,7 @@ export type Theme = 'light' | 'dark'
 
 const KEY = 'nm-theme'
 
-/** The theme in effect right now. Dark unless the visitor chose light. */
+/** The theme in effect right now. Paper unless the visitor chose the ink edition. */
 export function currentTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }

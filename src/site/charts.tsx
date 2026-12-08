@@ -102,7 +102,7 @@ export function LaunchCurve({ phases, className }: { phases: { n: string; title:
         <svg viewBox="0 0 1000 300" preserveAspectRatio="none" className="h-44 w-full sm:h-56" aria-hidden>
           <defs>
             <linearGradient id="lc-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--accent)" stopOpacity="0.28" />
+              <stop offset="0" stopColor="var(--accent)" stopOpacity="0.18" />
               <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
             </linearGradient>
             <clipPath id="lc-clip">
@@ -120,9 +120,9 @@ export function LaunchCurve({ phases, className }: { phases: { n: string; title:
             <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
           </g>
         </svg>
-        <span className="num absolute top-1 left-[54.8%] -translate-x-1/2 rounded-full bg-fill px-2 py-0.5 text-[0.68rem] font-medium text-white">hour 1</span>
+        <span className="mono absolute top-1 left-[54.8%] -translate-x-1/2 bg-fill px-2 py-0.5 text-[0.66rem] font-medium text-white uppercase">hour 1</span>
       </div>
-      <div className="grid grid-cols-4 border-t border-line">
+      <div className="grid grid-cols-4 border-t-[1.5px] border-rule">
         {phases.map((p, k) => (
           <button
             key={p.n}
@@ -139,7 +139,7 @@ export function LaunchCurve({ phases, className }: { phases: { n: string; title:
             aria-pressed={active === k}
             className={cn('border-line pt-4 pr-3 text-left transition-colors', k > 0 && 'border-l pl-3 sm:pl-4', active === k ? 'text-fg' : 'text-muted hover:text-fg')}
           >
-            <span className="num block text-[0.72rem]">{p.n}</span>
+            <span className="mono block text-[0.7rem]">{p.n}</span>
             <span className="mt-1 block text-[0.95rem] font-semibold">{p.title}</span>
           </button>
         ))}
