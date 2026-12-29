@@ -1,40 +1,75 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('./assets/fonts/eb-garamond-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 /* Light is the default for everyone; dark applies only when the visitor picks it with the toggle. */
 @custom-variant dark (&:where(:root[data-theme='dark'] *));
 
+@font-face {
+  font-family: 'BDO Grotesk';
+  src: url('./assets/fonts/bdo-grotesk-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BDO Grotesk';
+  src: url('./assets/fonts/bdo-grotesk-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BDO Grotesk';
+  src: url('./assets/fonts/bdo-grotesk-demibold.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: swap;
+}
+
 /*
- * Brand tokens: deep space, Apple-style. Pure black, soft white type, Apple greys,
- * and one "ignition" gradient (blue to violet to ember) for the few words and
- * figures that matter. The site is dark only; both theme keys carry the same values.
+ * Brand tokens. Plain black, white type, one grey, and one grainy gradient that runs
+ * navy, cobalt, sky, cream (see .grainy). Everything else is the launch footage's own colour.
+ * The site is dark only; both theme keys carry the same values.
  *
- * base / surface   black and the raised card grey
- * fg / muted       near-white text and Apple's secondary grey
- * accent           violet for links and small highlights
- * fill             violet for fills, dark enough that white text passes
+ * fg       headlines and figures
+ * soft     reading text
+ * muted    labels and dates (6:1 on black)
+ * accent   the gradient's sky blue on its own: focus rings, selection, the live chart label
  */
 :root,
 :root[data-theme='dark'],
 :root[data-theme='light'] {
+  --hero-size: clamp(2.441rem, 8vw, 3.815rem);
   --base: #000000;
-  --surface: #111113;
-  --surface-2: #1c1c1f;
-  --fg: #f5f5f7;
-  --muted: #86868b;
+  --surface: #101011;
+  --surface-2: #1a1a1c;
+  --fg: #ffffff;
+  --muted: #929297;
   --line: rgb(255 255 255 / 0.1);
   --rule: rgb(255 255 255 / 0.16);
   --deep: #000000;
-  --deep-2: #111113;
-  --on-deep: #f5f5f7;
+  --deep-2: #101011;
+  --on-deep: #ffffff;
   --on-deep-muted: #a1a1a6;
-  --accent: #a593ff;
-  --accent-2: #6ea8ff;
-  --accent-3: #ff8a5c;
-  --fill: #6b4dff;
-  --soft: #c7bcff;
-  --live: #a593ff;
-  --dot: 245, 245, 247;
+  --accent: #8db6ff;
+  --accent-2: #8db6ff;
+  --accent-3: #8db6ff;
+  --fill: #8db6ff;
+  --soft: #c9c9ce;
+  --live: #8db6ff;
+  --dot: 255, 255, 255;
   color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+  :root,
+  :root[data-theme='dark'] {
+    /* One line on desktop, never wider than the 12 columns: ~19 em of text in a 1360px shell less margins. */
+    --hero-size: clamp(2.441rem, min(4.9vw, (min(100vw, 1360px) - 96px) / 19), 5.96rem);
+  }
 }
 
 @theme inline {
@@ -58,11 +93,58 @@
 }
 
 @theme {
-  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
-  --font-num: var(--font-display);
+  --font-sans: 'BDO Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: 'EB Garamond', Garamond, Georgia, 'Times New Roman', serif;
+  --font-num: var(--font-sans);
+
+  /* The one bold colour: buttons, the launch curve. White text passes on it. */
+  --color-cobalt: #2f62ff;
+  --color-cobalt-up: #4a78ff;
+  --color-cobalt-soft: #6f95ff;
   --font-serif: var(--font-display);
   --font-mono: var(--font-sans);
+
+  /*
+   * Type scale: one modular scale, ratio 1.25 (major third) on a 16px base.
+   *   step -1  0.8rem    step 0  1rem      step 1  1.25rem   step 2  1.563rem
+   *   step 3   1.953rem  step 4  2.441rem  step 5  3.052rem  step 6  3.815rem
+   *   step 7   4.768rem  step 8  5.96rem
+   * Fluid tokens run between two steps of the scale, never to a size off it.
+   * Garamond (.headline) for subhead and up; BDO Grotesk for everything else. See DESIGN.md.
+   */
+  --text-label: 0.8rem; /* step -1: handles, dates, small labels */
+  --text-label--line-height: 1.4;
+  --text-body: 1rem; /* step 0: reading text, buttons, post text */
+  --text-body--line-height: 1.5;
+  --text-lead: clamp(1rem, 0.9rem + 0.45vw, 1.25rem); /* steps 0 to 1: the one line under a heading */
+  --text-lead--line-height: 1.4;
+  --text-title: clamp(1.25rem, 1.1rem + 0.6vw, 1.563rem); /* steps 1 to 2: small Garamond lines, footer line */
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.015em;
+  --text-subhead: clamp(1.563rem, 1.3rem + 1vw, 2.441rem); /* steps 2 to 4: card headings */
+  --text-subhead--line-height: 1.05;
+  --text-subhead--letter-spacing: -0.025em;
+  --text-figure: clamp(1.953rem, 1.6rem + 1.5vw, 3.052rem); /* steps 3 to 5: small numbers */
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.03em;
+  --text-stat: clamp(3.815rem, 11vw - 0.5rem, 5.96rem); /* steps 6 to 8: the headline figures, the analytics panel's focal point */
+  --text-stat--line-height: 0.95;
+  --text-stat--letter-spacing: -0.04em;
+
+  /*
+   * Surface ladder on the near-black page, darkest to lightest. Hierarchy comes from these steps,
+   * never from shadows or outlines; the hairline is for dividers inside a pane only.
+   */
+  --color-pane: rgb(5 7 14 / 0.78); /* .panel: cards and panes over the light */
+  --color-inset: rgb(0 0 0 / 0.55); /* a pane inside a pane: the example, the week list */
+  --color-raised: rgb(255 255 255 / 0.09); /* active row, fields, quiet buttons */
+  --color-hairline: rgb(255 255 255 / 0.12); /* 1px dividers inside a pane */
+  --text-section: clamp(2.441rem, 1.4rem + 3.7vw, 4.768rem); /* steps 4 to 7: section headings */
+  --text-section--line-height: 1.04;
+  --text-section--letter-spacing: -0.035em;
+  --text-hero: var(--hero-size); /* steps 4 to 8: the page's one headline */
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.035em;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -72,8 +154,15 @@
     background: var(--base);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* The floating bar is about 72px tall; keep anchors and keyboard focus clear of it. */
+    scroll-padding-top: 88px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgb(141 182 255 / 0.18);
   }
-  /* The page is painted on html; body stays clear so the fixed sky shows through. */
+  section[id],
+  [id$='-title'] {
+    scroll-margin-top: 88px;
+  }
   body {
     background: transparent;
     color: var(--fg);
@@ -84,10 +173,12 @@
       color 0.3s;
   }
   ::selection {
-    background: #6b4dff;
-    color: #fff;
+    background: var(--accent);
+    color: #000;
   }
-  :focus-visible {
+  :focus-visible,
+  /* The date field's own calendar button is focused inside the field; ring the field for it. */
+  input[type='date']:focus-within {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
@@ -97,48 +188,69 @@
 }
 
 @layer components {
-  /* Apple-style headline: heavy, tight, optical display cut of Inter. */
   .display,
   .headline {
     font-family: var(--font-display);
-    font-weight: 650;
-    font-optical-sizing: auto;
-    letter-spacing: -0.045em;
-    line-height: 1.03;
+    font-weight: 440;
+    letter-spacing: -0.03em; /* each text step sets its own tracking; this is the fallback */
     text-wrap: balance;
   }
-  /* The ignition gradient, for the few words and figures that matter. It shimmers slowly. */
-  .ignite {
-    background: linear-gradient(95deg, #6ea8ff 0%, #a593ff 25%, #ff8a5c 50%, #a593ff 75%, #6ea8ff 100%);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: ignite 14s ease-in-out infinite alternate;
+  /* Masked word reveal: each word rises out of its own clip. Only the motion is hidden, never the words. */
+  .word-mask {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.2em;
+    vertical-align: top;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
   }
-  /* Dark glass: a faint fill, a hairline edge, and a highlight along the top. */
-  .glass {
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.025)), rgb(10 10 12 / 0.72);
-    border: 1px solid rgb(255 255 255 / 0.09);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  /* The floating bar: plain dark, a little see-through, softened so text under it does not clash. */
+  .bar {
+    background: rgb(20 20 22 / 0.72);
+    backdrop-filter: blur(10px);
+  }
+  /* A dark pane that keeps words readable over the moving background. No outline. */
+  .panel {
+    background: var(--color-pane);
   }
   /* Serif accent: used for a few emphasised phrases, numbers and long-form text. */
   .serif {
     font-family: var(--font-display);
   }
+  /*
+   * The one container and its grid. Every section sits in .shell and lays out on .grid-12.
+   *   phones   < 640    4 columns, 16px gutters, 16px margins
+   *   tablets  640+     8 columns, 24px gutters, 32px margins
+   *   desktop  1024+   12 columns, 24px gutters, 48px margins, 1360px max
+   * Children span with col-span-full / sm:col-span-* (of 8) / lg:col-span-* (of 12).
+   */
   .shell {
+    --margin: max(16px, env(safe-area-inset-left, 0px));
     margin-inline: auto;
     max-width: 1360px;
-    padding-inline: max(16px, env(safe-area-inset-left, 0px));
+    padding-inline: var(--margin);
+  }
+  .grid-12 {
+    --gutter: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--gutter);
   }
   @media (min-width: 640px) {
     .shell {
-      padding-inline: 32px;
+      --margin: 32px;
+    }
+    .grid-12 {
+      --gutter: 24px;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
     }
   }
   @media (min-width: 1024px) {
     .shell {
-      padding-inline: 48px;
+      --margin: 48px;
+    }
+    .grid-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
     }
   }
   /* The bold colour as a fill. White text always passes on it, in both themes. */
@@ -214,32 +326,19 @@
 .logo-flow > ul {
   animation: marquee 48s linear infinite;
 }
-.logo-flow:hover > ul {
+.logo-flow[data-back='true'] > ul {
+  animation-direction: reverse;
+}
+.logo-flow:hover > ul,
+.logo-flow:focus-within > ul,
+:root[data-paused='true'] .logo-flow > ul {
   animation-play-state: paused;
 }
 
-/* Figures: tabular, so counters do not jitter. */
+/* Figures. BDO Grotesk's tabular digits look typewritten, so they stay proportional. */
 .num,
 .mono {
-  font-variant-numeric: tabular-nums;
-}
-/* A soft light that follows the pointer across a card. Set by useSpotlight. */
-.spot {
-  position: relative;
-  isolation: isolate;
-}
-.spot::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 0.4s;
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(165 147 255 / 0.16), rgb(255 138 92 / 0.05) 45%, transparent 70%);
-}
-.spot:hover::before {
-  opacity: 1;
+  font-variant-numeric: lining-nums;
 }
 /* Loading placeholder: a light sweep across a flat tile. */
 .shimmer {
@@ -263,32 +362,6 @@
   animation-play-state: paused;
 }
 
-/* A signal leaving the hub for a client node (see ClientNetwork). */
-/* The hub breathes slowly, like a light seen through haze. */
-.hub-glow {
-  animation: breathe 6s ease-in-out infinite;
-}
-.net-pulse {
-  animation: net-pulse 7s ease-in-out infinite;
-  opacity: 0;
-}
-@keyframes net-pulse {
-  0% {
-    left: 50%;
-    top: 50%;
-    opacity: 0;
-  }
-  15%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    left: var(--x);
-    top: var(--y);
-    opacity: 0;
-  }
-}
-
 /* Lenis smooth scroll */
 html.lenis,
 html.lenis body {
@@ -305,19 +378,6 @@ html.lenis body {
   to {
     transform: translateY(-50%);
   }
-}
-@keyframes ignite {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 100% 50%;
-  }
-}
-/* Fine film grain, laid over the sky only. */
-.grain {
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @keyframes marquee {
   to {

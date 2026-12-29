@@ -33,6 +33,24 @@ export const brand = {
   ],
 }
 
+/**
+ * New Media's own reach, rounded down. Followers: 56 of the 123 creators in the Full Network
+ * sheet add up to 16.4M; the other 67 have no count yet, so the real total is higher.
+ * Monthly views: no figure yet. While a value is null it is left off the site.
+ */
+export const reach: { followers: number | null; monthlyViews: number | null } = { followers: 16_000_000, monthlyViews: null }
+
+/**
+ * Films for "Inside a launch". Put the file in public/art and set src. While src is empty the frame
+ * shows the draft note instead; remove the draft note as well and the film is left off the page.
+ */
+/** Set to true to show the "Video to come" frames while the films are being made. */
+export const showVideoSlots: boolean = false
+export const videos: { title: string; note: string; src?: string; draft?: string }[] = [
+  { title: 'Behind the scenes', note: 'The calls, the drafts and the launch hour itself.', draft: 'Abhay and a client on a real planning call, then the launch hour as it happened. 60 to 90 seconds.' },
+  { title: 'In a founder’s words', note: 'What launch day was like from their side.', draft: 'One client, talking to camera about their launch. 30 to 45 seconds.' },
+]
+
 /** The one call to action used across the site. */
 export const cta = {
   label: 'Book a call',
@@ -77,7 +95,7 @@ export const clients = [
  * The client logo wall. PLACEHOLDER: Artesia is left out until Abhay sends its
  * website or logo file; add the file to src/assets/logos and ClientLogo.
  */
-export const logoRow = ['Reactor', 'Composio', 'Interact AI', 'Sazabi', 'Runlayer', 'BackOps', 'Falconer', 'Charming', 'Beacon', 'Openbenchmarks', 'Unsiloed AI']
+export const logoRow = ['Reactor', 'Composio', 'Interact AI', 'Sazabi', 'Runlayer', 'BackOps', 'Falconer', 'Charming', 'Beacon', 'Openbenchmarks', 'Unsiloed AI', 'Entelligence AI']
 
 /** Partnership note, from the Interact AI relationship. */
 export const partner = {
@@ -108,10 +126,10 @@ export const backing = [
   },
   {
     client: 'Runlayer',
-    raise: '$30M Series A',
-    amount: 30,
-    firms: ['Felicis', 'Khosla Ventures'],
-    source: 'https://x.com/berman66/status/2069787264654156194',
+    raise: '$30M Series A and $90M Series B',
+    amount: 120,
+    firms: ['ICONIQ', 'Felicis', 'Khosla Ventures', 'Headline'],
+    source: 'https://x.com/berman66/status/2131057861023195532',
   },
   {
     client: 'Sazabi',
@@ -152,7 +170,7 @@ export const backing = [
     client: 'Unsiloed AI',
     raise: '$7.5M Seed',
     amount: 7.5,
-    firms: ['Felicis'],
+    firms: ['Felicis', 'Y Combinator'],
     source: 'https://techcrunch.com/2026/11/18/felicis-leads-7-5m-bet-on-unsiloed-ai-to-make-enterprise-documents-usable-by-ai-agents/',
   },
 ].sort((a, b) => b.amount - a.amount)
@@ -171,10 +189,11 @@ export type Post = {
   date: string
   text: string
   views: number
-  likes: number
-  reposts: number
-  replies: number
-  bookmarks: number
+  /** Counts we have not read from X yet are left out, and the card leaves them out too. */
+  likes?: number
+  reposts?: number
+  replies?: number
+  bookmarks?: number
   video: boolean
   /** False when the post has no picture or video to show. */
   poster?: boolean
@@ -198,6 +217,9 @@ export const posts: Post[] = [
   { id: '2112915259317186974', brand: 'Falconer', title: 'Launch', name: 'Dave Nunez', handle: 'capitaltruist', verified: true, date: '2026-10-21', text: 'Trillions are pouring into the race to build the first general superintelligence, but leveraging your own specialized know-it-all is now possible as of today.', views: 360150, likes: 336, reposts: 206, replies: 96, bookmarks: 172, video: true },
   { id: '2113312773228929511', brand: 'Sazabi', title: 'cve.now', name: 'Sherwood', handle: 'shcallaway', verified: true, date: '2026-10-22', text: 'Today we’re launching cve.now\n\ncve.now aggregates 4 vulnerability sources into one free feed and uses AI to explain each one in plain English. No login.', views: 586426, likes: 1861, reposts: 354, replies: 128, bookmarks: 2037, video: false, poster: false },
   { id: '2117285537836908696', brand: 'Beacon', title: '#1 on Product Hunt', name: "Justin D'Souza", handle: 'jqdsouza', verified: true, date: '2026-11-02', text: 'Our open-source devtool is trending #1 on Product Hunt!\n\nBeacon is self-improving memory for coding agents.', views: 526163, likes: 291, reposts: 101, replies: 111, bookmarks: 342, video: true },
+  // Views and reposts from New Media's own launch reports; wording from X's public embed.
+  { id: '2123062651098140715', brand: 'Unsiloed AI', title: '$7.5M seed', name: 'Aman', handle: 'aman_unsiloed', verified: false, date: '2026-11-18', text: 'We’ve raised a $7.5M seed round led by Felicis so AI can read documents as easily as it reads databases.\n\nFinance, law and healthcare run on documents, and not databases like any other industry.', views: 3590000, reposts: 548, video: false, poster: false, avatar: false },
+  // Held back until Abhay confirms New Media ran it: Runlayer $90M Series B, x.com/berman66/status/2131057861023195532.
 ]
 
 /** All views on the posts above. */
@@ -210,7 +232,7 @@ export function clientCard(name: string) {
   const own = posts.filter((p) => p.brand === name)
   const top = [...own].sort((a, b) => b.views - a.views)[0]
   const wall = portfolio.find((p) => p.name === name)
-  const sum = (k: 'likes' | 'bookmarks' | 'reposts') => own.reduce((n, p) => n + p[k], 0)
+  const sum = (k: 'likes' | 'bookmarks' | 'reposts') => own.reduce((n, p) => n + (p[k] ?? 0), 0)
   return {
     name,
     stat: wall?.stat ?? '',

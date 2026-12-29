@@ -31,8 +31,8 @@ html = html.replace(/<link rel="icon"[^>]*>/, () => {
 import { readdirSync } from 'node:fs'
 const artMap = Object.fromEntries(
   readdirSync(join(dist, 'art'), { recursive: true })
-    .filter((f) => f.endsWith('.webp'))
-    .map((f) => [f.replaceAll('\\', '/'), `data:image/webp;base64,${readFileSync(join(dist, 'art', f)).toString('base64')}`]),
+    .filter((f) => /\.(webp|mp4)$/.test(f))
+    .map((f) => [f.replaceAll('\\', '/'), `data:${f.endsWith('.mp4') ? 'video/mp4' : 'image/webp'};base64,${readFileSync(join(dist, 'art', f)).toString('base64')}`]),
 )
 html = html.replace('<script type="module">', `<script>window.__NM_ART__=${JSON.stringify(artMap)}</script><script type="module">`)
 // Inline any literal ./art/*.webp references too.

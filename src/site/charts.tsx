@@ -75,7 +75,7 @@ export function MiniBars({ values, labels, format, className }: { values: number
 }
 
 /**
- * The shape of a launch: quiet preparation, a spike in the first hour, then a long tail.
+ * The shape of a launch: a quiet week of preparation, then a spike in the first hour.
  * Illustrative, not a client's data. Phases highlight in turn, or on hover.
  */
 export function LaunchCurve({ phases, className }: { phases: { n: string; title: string; body: string }[]; className?: string }) {
@@ -91,45 +91,36 @@ export function LaunchCurve({ phases, className }: { phases: { n: string; title:
   }, [seen, held, phases.length])
 
   // x in 0..1000, y in 0..300 (0 is the top). Each phase owns a slice of the x axis.
-  const bounds = [0, 300, 470, 640, 1000]
+  const bounds = [0, 250, 500, 750, 1000]
   const path =
-    'M0,288 C120,286 220,282 300,276 C360,270 420,262 470,250 C500,240 520,120 548,42 C566,8 590,40 620,92 C660,160 720,196 800,214 C880,228 940,232 1000,234'
+    'M0,288 C180,287 360,284 500,277 C600,272 690,266 752,252 C784,242 802,120 830,42 C846,8 868,44 890,92 C915,146 950,176 1000,190'
   const area = `${path} L1000,300 L0,300 Z`
 
   return (
     <div ref={ref} className={className} onPointerLeave={() => setHeld(false)}>
-      <div className="relative">
+      <div className="relative isolate bg-black">
         <svg viewBox="0 0 1000 300" preserveAspectRatio="none" className="h-52 w-full sm:h-72" aria-hidden>
           <defs>
             <linearGradient id="lc-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#a593ff" stopOpacity="0.35" />
-              <stop offset="1" stopColor="#a593ff" stopOpacity="0" />
+              <stop offset="0" stopColor="#2f62ff" stopOpacity="0.9" />
+              <stop offset="1" stopColor="#2f62ff" stopOpacity="0" />
             </linearGradient>
-            <linearGradient id="lc-line" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#6ea8ff" />
-              <stop offset="0.5" stopColor="#a593ff" />
-              <stop offset="1" stopColor="#ff8a5c" />
-            </linearGradient>
-            <filter id="lc-glow" x="-10%" y="-30%" width="120%" height="160%">
-              <feGaussianBlur stdDeviation="6" />
-            </filter>
             <clipPath id="lc-clip">
               <motion.rect x="0" y="0" height="300" initial={{ width: 0 }} animate={{ width: seen ? 1000 : 0 }} transition={{ duration: 2, ease: [0.16, 1, 0.3, 1] }} />
             </clipPath>
           </defs>
           {phases.map((_, k) => (
-            <rect key={k} x={bounds[k]} y="0" width={bounds[k + 1] - bounds[k]} height="300" className="transition-[fill-opacity] duration-500" fill="#a593ff" fillOpacity={active === k ? 0.07 : 0} />
+            <rect key={k} x={bounds[k]} y="0" width={bounds[k + 1] - bounds[k]} height="300" className="transition-[fill-opacity] duration-500" fill="#fff" fillOpacity={active === k ? 0.05 : 0} />
           ))}
           {bounds.slice(1, -1).map((x) => (
             <line key={x} x1={x} x2={x} y1="0" y2="300" stroke="rgb(255 255 255 / 0.12)" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
           ))}
           <g clipPath="url(#lc-clip)">
             <path d={area} fill="url(#lc-fill)" />
-            <path d={path} fill="none" stroke="url(#lc-line)" strokeWidth="8" opacity="0.55" filter="url(#lc-glow)" />
-            <path d={path} fill="none" stroke="url(#lc-line)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+            <path d={path} fill="none" stroke="#dfeaff" strokeWidth="2" vectorEffect="non-scaling-stroke" />
           </g>
         </svg>
-        <span className="absolute top-0 left-[54.8%] -translate-x-1/2 rounded-full bg-white px-2.5 py-0.5 text-[0.72rem] font-semibold text-black">Hour 1</span>
+        <span className="absolute top-0 left-[84%] -translate-x-1/2 rounded-full bg-white whitespace-nowrap px-2.5 py-0.5 text-label font-semibold text-black">Hour 1</span>
       </div>
       <div className="mt-2 grid grid-cols-4 border-t border-white/10">
         {phases.map((p, k) => (
@@ -146,17 +137,18 @@ export function LaunchCurve({ phases, className }: { phases: { n: string; title:
             }}
             onClick={() => setActive(k)}
             aria-pressed={active === k}
-            className={cn('pt-5 pr-3 text-left transition-colors', k > 0 && 'pl-3 sm:pl-4', active === k ? 'text-fg' : 'text-muted hover:text-fg')}
+            className={cn('flex flex-col items-start justify-start pt-5 pr-3 text-left transition-colors', k > 0 && 'pl-3 sm:pl-4', active === k ? 'text-fg' : 'text-muted hover:text-fg')}
           >
-            <span className={cn('num block text-[0.8rem] font-medium', active === k && 'ignite')}>{p.n}</span>
-            <span className="mt-1 block text-[1rem] font-semibold sm:text-[1.15rem]">{p.title}</span>
+            <span className={cn('num block text-label font-medium', active === k && 'text-accent')}>{p.n}</span>
+            <span className="mt-1 block text-body font-semibold sm:text-lead">{p.title}</span>
+            <span className={cn('mt-2 hidden text-body font-normal text-pretty transition-colors md:block', active === k ? 'text-soft' : 'text-muted')}>{p.body}</span>
           </button>
         ))}
       </div>
-      <p className="mt-8 min-h-[3.5rem] max-w-2xl text-[1.05rem] leading-snug text-white/75 sm:text-[1.2rem]" aria-live="polite">
+      <p className="mt-6 min-h-[5.5rem] text-lead text-pretty text-soft md:hidden" aria-live="polite">
         {phases[active].body}
       </p>
-      <p className="mt-3 text-[0.75rem] text-muted">Illustrative curve.</p>
+      <p className="mt-3 text-label text-muted md:mt-8">Illustrative curve.</p>
     </div>
   )
 }

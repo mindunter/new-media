@@ -1,31 +1,52 @@
-import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'motion/react'
-import { ChevronRight, X as Close } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useInView } from 'motion/react'
+import { Bookmark, ChartNoAxesColumn, Heart, MessageCircle, Pause, Play, Repeat2, X as Close } from 'lucide-react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { BookingCalendar } from '@/components/BookingCalendar'
-import markUrl from '@/assets/logos/nm-mark.webp'
 import { ClientLogo } from '@/components/ClientLogo'
-import { brand, logoRow, posts, type Post } from '@/content'
+import { brand, logoRow, posts, reach, type Post } from '@/content'
 import { art } from '@/lib/paths'
 import { scrollToHash } from '@/lib/scroll'
-import { cn, prefersReducedMotion } from '@/lib/utils'
+import { cn, isPaused, onPause, prefersReducedMotion, setPaused } from '@/lib/utils'
 
 export const ease = [0.16, 1, 0.3, 1] as const
 export const byViews = [...posts].sort((a, b) => b.views - a.views)
 export const byDate = [...posts].sort((a, b) => b.date.localeCompare(a.date))
 export const companies = new Set(posts.map((p) => p.brand)).size
-const firms = ['Khosla Ventures', 'Insight Partners', 'Felicis', 'Peak XV', 'Mayfield', 'Amplify Partners', 'Gradient Ventures']
+const firms = ['Khosla Ventures', 'Lightspeed', 'Insight Partners', 'ICONIQ', 'Felicis', 'Y Combinator', 'Mayfield', 'Amplify Partners', 'Gradient Ventures']
 export const when = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })
 
 /** All shared copy. Short, direct, current. */
 export const copy = {
-  hero: 'Launch amplification on X for AI companies.',
-  sub: 'Launch-day distribution through the founder, engineer and creator graph your buyers already follow. Orchestrated in hour one. Measured to the impression.',
-  steps: [
-    { n: 'T−14d', title: 'Brief', body: 'Narrative, proof points and ICP compressed into one launch spec, with the accounts that move your buyers mapped against it.' },
-    { n: 'T−7d', title: 'Seed', body: 'Early access for a vetted graph of operators, so every post on launch day is first-hand, not a repost of a press release.' },
-    { n: 'T+1h', title: 'Launch', body: 'Quote posts, replies and native posts land inside the first-hour ranking window, when distribution compounds.' },
-    { n: 'T+30d', title: 'Report', body: '30 days of follow-on coverage, then impression-level attribution by account and by post.' },
+  hero: 'Your launch should ruin a competitor’s morning.',
+  sub: 'A product launch agency for AI startups. We get founders, engineers and creators posting about yours on X in the first hour.',
+  call: 'Book a call',
+  write: 'Write my launch post',
+  clients: 'Trusted on launch day by',
+  backers: 'Our clients are backed by',
+  numbers: 'Over 100 million impressions, all from launch posts.',
+  numbersNote: 'The combined views on our clients’ launches on X.',
+  process: 'How we run your launch',
+  processNote: 'One week of prep, then one very busy hour.',
+  stages: [
+    { title: 'First, the story.', body: 'We take the announcement you have and find the line people will want to repeat.' },
+    { title: 'Then, the line-up.', body: 'Seven days to brief the right people and get every post ready.' },
+    { title: 'Then everyone posts at once.', body: 'Founders, engineers and creators post, quote and reply in the first hour, so your launch reaches the people who matter while it is still news.' },
   ],
+  films: 'Inside a launch',
+  filmsNote: 'See how the week really goes, from the people in it.',
+  desk: 'Write your launch post',
+  deskNote: 'A few short answers. Three drafts, ready to post.',
+  steps: [
+    { n: 'T−7d', title: 'Brief', body: 'You share the news, the date and the people you want to reach. We turn it into one story worth passing on.' },
+    { n: 'T−4d', title: 'Early access', body: 'The people posting get to try it first, so they have something real to say.' },
+    { n: 'T−1d', title: 'Line-up', body: 'We confirm who is posting, what they are covering and when.' },
+    { n: 'T−0', title: 'Launch', body: 'You hit post. Our people pile in within the hour, and you get a report by account and by post.' },
+  ],
+  book: 'Launching soon? Let’s talk.',
+  bookNote: 'Tell us what you are launching and when. We will show you how we would run it.',
+  bookSteps: ['Pick a time, shown in your time zone', 'Tell us the news', 'Leave with a launch plan'],
+  footer: 'Go build. We’ll tell people.',
+  tagline: 'Product launch agency for AI startups on X (Twitter)',
 }
 
 /* ---------------------------- small parts ---------------------------- */
@@ -36,32 +57,36 @@ export const XLogo = ({ className }: { className?: string }) => (
   </svg>
 )
 
-/** The New Media mark: a lightning-stroke N cut out of a square. Drawn in the current text colour. */
-export function Mark({ className }: { className?: string }) {
-  const url = `url(${markUrl})`
-  return <span aria-hidden className={cn('inline-block shrink-0 bg-current', className)} style={{ WebkitMask: `${url} center / contain no-repeat`, mask: `${url} center / contain no-repeat` }} />
-}
+/** The name on its own. No logo for now. */
+export const Wordmark = ({ className }: { className?: string }) => (
+  <span translate="no" className={cn('font-semibold tracking-[-0.025em] whitespace-nowrap', className)}>
+    {brand.name}
+  </span>
+)
 
-export function Wordmark({ className }: { className?: string }) {
+/** Whether looping motion is paused (see setPaused in lib/utils). */
+export const usePaused = () => useSyncExternalStore(onPause, isPaused, () => false)
+
+/** Pauses and restarts everything on the page that moves by itself. Hidden when nothing moves. */
+function PauseMotion() {
+  const paused = usePaused()
+  if (prefersReducedMotion()) return null
+  const Icon = paused ? Play : Pause
   return (
-    <span className={cn('inline-flex items-center gap-2', className)}>
-      <Mark className="size-[1.15rem]" />
-      <span className="text-[0.92rem] font-semibold tracking-[-0.01em] whitespace-nowrap">{brand.name}</span>
-    </span>
+    <button type="button" aria-pressed={paused} aria-label={paused ? 'Play moving content' : 'Pause moving content'} onClick={() => setPaused(!paused)} className="grid size-12 place-items-center rounded-full bg-white/[0.08] text-white/85 transition-colors hover:bg-white/[0.16] hover:text-white">
+      <Icon size={16} aria-hidden fill="currentColor" strokeWidth={0} />
+    </button>
   )
 }
+
+/** The one coloured button. */
+export const solid = 'inline-flex h-12 items-center justify-center rounded-full bg-cobalt px-5 text-body sm:px-6 font-semibold whitespace-nowrap text-white transition-colors hover:bg-cobalt-up'
 
 /** Scrolls to a section of the one page instead of jumping. */
 export const go = (href: string) => (e: React.MouseEvent) => {
   e.preventDefault()
-  scrollToHash(href)
-}
-
-/** Moves a card's light (see .spot in index.css) with the pointer. */
-export const spotlight = (e: React.PointerEvent<HTMLElement>) => {
-  const r = e.currentTarget.getBoundingClientRect()
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+  // The launches are part of the hero, so that link shows the whole hero.
+  scrollToHash(href === '#launches' ? '#top' : href)
 }
 
 /** Counts up to `to` once it scrolls into view. */
@@ -84,18 +109,55 @@ export function Count({ to, format }: { to: number; format: (n: number) => strin
   return <span ref={ref}>{format(n)}</span>
 }
 
-/** Rises out of a soft blur as it scrolls into view, the way Apple pages reveal a line. */
-export function Rise({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+/*
+ * Section entrance, once per section and quick (about 0.8s in all):
+ *   0.00s  heading, word by word out of a mask
+ *   0.25s  the supporting line
+ *   0.30s+ cards, 0.08s apart
+ * Reduced motion: MotionConfig (App.tsx) drops the movement and keeps a plain fade.
+ */
+export const beat = { note: 0.25, cards: 0.3, step: 0.08 }
+
+/** Fades up into place as it scrolls into view. Transform and opacity only. */
+export function Rise({ children, className, delay = beat.cards }: { children: React.ReactNode; className?: string; delay?: number }) {
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 36, filter: 'blur(10px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 1.1, ease, delay }}
-    >
+    <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.5, ease, delay }}>
       {children}
     </motion.div>
+  )
+}
+
+// 135% clears the mask's 0.2em overflow margin, so a waiting word is fully out of sight.
+const wordUp = { hidden: { y: '135%' }, shown: { y: '0%', transition: { duration: 0.5, ease } } }
+
+/**
+ * A line that rises word by word, each word out of its own mask. Screen readers get the
+ * plain sentence; the split copy is hidden from them. `now` plays on load instead of on view.
+ */
+export function Reveal({ text, now, delay = 0 }: { text: string; now?: boolean; delay?: number }) {
+  const lines = text.split('\n')
+  const play = now ? { initial: 'hidden', animate: 'shown' } : { initial: 'hidden', whileInView: 'shown', viewport: { once: true, amount: 0.4 } }
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <motion.span aria-hidden {...play} variants={{ hidden: {}, shown: { transition: { staggerChildren: 0.035, delayChildren: delay } } }}>
+        {lines.map((line, l) => (
+          <span key={l}>
+            {l > 0 && <br />}
+            {line.split(' ').map((w, k) => (
+              <span key={k}>
+                {k > 0 && ' '}
+                <span className="word-mask">
+                  <motion.span className="inline-block" variants={wordUp}>
+                    {w}
+                  </motion.span>
+                </span>
+              </span>
+            ))}
+          </span>
+        ))}
+      </motion.span>
+    </>
   )
 }
 
@@ -110,25 +172,19 @@ function Avatar({ p }: { p: Post }) {
   return <img src={art(`x/av-${p.handle}.webp`)} alt="" width={36} height={36} loading="lazy" className="size-9 shrink-0 rounded-full bg-white/10 object-cover" />
 }
 
-/** Section heading, Apple style: a short gradient eyebrow, a large centred statement, a quiet line under it. */
-export function Heading({ id, children, note, label, action }: { id: string; children: React.ReactNode; note?: string; label?: string; action?: React.ReactNode }) {
+/** Section heading: one statement, and at most one quiet line under it. */
+export function Heading({ id, children, note }: { id: string; children: string; note?: string }) {
   return (
-    <Rise className="flex flex-col items-center text-center">
-      {label && <p className="ignite text-[1rem] font-semibold tracking-[-0.01em] sm:text-[1.15rem]">{label}</p>}
-      <h2 id={id} className="headline mt-3 max-w-[16ch] text-[clamp(2.4rem,6vw,5rem)]">
-        {children}
+    <div className="grid-12 text-center">
+      <h2 id={id} className="headline col-span-full text-section sm:col-span-6 sm:col-start-2 lg:col-span-10 lg:col-start-2">
+        <Reveal text={children} />
       </h2>
-      {note && <p className="mt-5 max-w-xl text-[1.05rem] leading-snug font-medium text-pretty text-muted sm:text-[1.25rem]">{note}</p>}
-      {action && <div className="mt-8">{action}</div>}
-    </Rise>
-  )
-}
-
-export function SectionHead({ id, label, title, note, action }: { id: string; label?: string; title: React.ReactNode; note?: string; action?: React.ReactNode }) {
-  return (
-    <Heading id={id} label={label} note={note} action={action}>
-      {title}
-    </Heading>
+      {note && (
+        <motion.p initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.45, ease, delay: beat.note }} className="col-span-full mt-4 text-lead text-balance text-soft sm:col-span-6 sm:col-start-2 lg:col-span-6 lg:col-start-4">
+          {note}
+        </motion.p>
+      )}
+    </div>
   )
 }
 
@@ -139,14 +195,18 @@ const DialogCtx = createContext<(d: Dialog) => void>(() => {})
 export const useDialog = () => useContext(DialogCtx)
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+  const first = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!open) return
+    const from = document.activeElement as HTMLElement | null
+    first.current?.focus()
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', key)
     document.documentElement.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', key)
       document.documentElement.style.overflow = ''
+      from?.focus()
     }
   }, [open, onClose])
   return (
@@ -163,9 +223,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.45, ease }}
             data-lenis-prevent
-            className="relative max-h-[92svh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-white/10 bg-[#0e0e10] p-6 shadow-[0_40px_120px_-30px_rgb(107_77_255/0.45)] sm:p-8"
+            className="relative max-h-[92svh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[28px] bg-surface p-6 sm:p-8"
           >
-            <button type="button" onClick={onClose} aria-label="Close" className="absolute top-4 right-4 grid size-9 place-items-center rounded-full bg-white/10 text-muted transition-colors hover:text-fg">
+            <button ref={first} type="button" onClick={onClose} aria-label="Close" className="absolute top-4 right-4 grid size-9 place-items-center rounded-full bg-white/10 text-muted transition-colors hover:text-fg">
               <Close size={17} />
             </button>
             {children}
@@ -184,17 +244,15 @@ export function Dialogs({ children }: { children: React.ReactNode }) {
     <DialogCtx.Provider value={setOpen}>
       {children}
       <Sheet open={open === 'launch'} onClose={close} title="Create a launch">
-        <p className="ignite text-[0.95rem] font-semibold">Create launch</p>
-        <h2 className="headline mt-2 text-[2rem]">Book your launch slot.</h2>
-        <p className="mt-2 text-[1rem] text-muted">30 minutes. Pick a time, bring your date.</p>
+        <h2 className="headline pr-10 text-title">Book your launch slot.</h2>
+        <p className="mt-2 text-body text-muted">30 minutes. Pick a time, bring your date.</p>
         <div className="mt-6">
           <BookPanel compact />
         </div>
       </Sheet>
       <Sheet open={open === 'signin'} onClose={close} title="Sign in">
-        <p className="ignite text-[0.95rem] font-semibold">Sign in</p>
-        <h2 className="headline mt-2 text-[2rem]">Connect your X account.</h2>
-        <p className="mt-2 text-[1rem] text-muted">Track your launches and see live reach in one view.</p>
+        <h2 className="headline pr-10 text-title">Connect your X account.</h2>
+        <p className="mt-2 text-body text-muted">Track your launches and see live reach in one view.</p>
         {brand.xAuthUrl ? (
           <a href={brand.xAuthUrl} className="mt-7 flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-white font-medium text-black transition-opacity hover:opacity-85">
             <XLogo className="size-4" /> Continue with X
@@ -204,7 +262,7 @@ export function Dialogs({ children }: { children: React.ReactNode }) {
             <button type="button" disabled className="mt-7 flex h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full bg-white/80 font-medium text-black opacity-60">
               <XLogo className="size-4" /> Continue with X
             </button>
-            <p className="mt-3 text-center text-[0.85rem] text-muted">Sign-in opens soon. Until then, book a call to start a launch.</p>
+            <p className="mt-3 text-center text-label text-muted">Sign-in opens soon. Until then, book a call to start a launch.</p>
           </>
         )}
       </Sheet>
@@ -220,44 +278,60 @@ const links = [
   { href: '#book', label: 'Book a call' },
 ]
 
-/** A thin, translucent bar, the way Apple's global nav sits over the page. */
+/** The section the reader is in, for the header toggle. */
+function useCurrent() {
+  const [current, setCurrent] = useState('#launches')
+  useEffect(() => {
+    const read = () => {
+      const mid = window.innerHeight * 0.45
+      const top = (href: string) => document.querySelector(href)?.getBoundingClientRect().top ?? Infinity
+      const clients = document.querySelector('#clients')?.getBoundingClientRect()
+      if (top('#book') < mid) setCurrent('#book')
+      else if (clients && clients.top < mid) setCurrent(clients.bottom > mid ? '#clients' : '')
+      else setCurrent('#launches')
+    }
+    read()
+    window.addEventListener('scroll', read, { passive: true })
+    window.addEventListener('resize', read)
+    return () => {
+      window.removeEventListener('scroll', read)
+      window.removeEventListener('resize', read)
+    }
+  }, [])
+  return current
+}
+
+/** A small floating toggle, black and slightly see-through. The pane slides to the section in view, or to whatever is pointed at. */
 export function TopBar() {
-  const open = useDialog()
+  const current = useCurrent()
+  const [point, setPoint] = useState<string | null>(null)
+  const on = point ?? current
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-black/65 text-fg backdrop-blur-xl backdrop-saturate-150">
-      <nav aria-label="Main" className="shell grid h-12 grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
-        <a href="#top" onClick={go('#top')} aria-label={`${brand.name}, back to top`} className="justify-self-start">
+    <header className="pointer-events-none fixed inset-x-0 top-[max(12px,env(safe-area-inset-top,0px))] z-50 flex justify-center px-3 sm:top-5">
+      <nav aria-label="Main" onPointerLeave={() => setPoint(null)} className="bar pointer-events-auto flex h-[52px] items-center rounded-full p-1 max-[379px]:h-[56px] max-[379px]:[zoom:0.9] max-[349px]:h-[62px] max-[349px]:[zoom:0.8]">
+        <a href="#top" onClick={go('#top')} aria-label={`${brand.name}, back to top`} className="flex h-11 items-center rounded-full pr-1 pl-3 text-label max-[379px]:h-[48.89px] max-[349px]:h-[55px] sm:pr-5 sm:pl-5 sm:text-body">
           <Wordmark />
         </a>
-        <ul className="hidden items-center gap-9 md:flex">
-          {links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} onClick={go(l.href)} className="text-[0.78rem] whitespace-nowrap text-white/75 transition-colors hover:text-white">
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-center gap-1.5 justify-self-end">
-          <button type="button" onClick={() => open('signin')} className="flex h-8 items-center gap-1.5 px-2.5 text-[0.78rem] text-white/75 transition-colors hover:text-white">
-            <XLogo className="size-3" />
-            <span className="whitespace-nowrap max-lg:hidden">Sign in</span>
-          </button>
-          <button type="button" onClick={() => open('launch')} className="flex h-7 items-center rounded-full bg-white px-3.5 text-[0.76rem] font-medium whitespace-nowrap text-black transition-opacity hover:opacity-85">
-            Create launch
-          </button>
-        </div>
-      </nav>
-      {/* Phone: the page links sit in a second row. */}
-      <ul className="shell flex h-9 items-center gap-6 border-t border-white/[0.06] md:hidden">
-        {links.map((l) => (
-          <li key={l.href}>
-            <a href={l.href} onClick={go(l.href)} className="text-[0.78rem] text-white/75">
-              {l.label}
+        {links.map((l) => {
+          const cta = l.href === '#book'
+          return (
+            <a
+              key={l.href}
+              href={l.href}
+              onClick={go(l.href)}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setPoint(l.href)}
+              aria-current={current === l.href ? 'true' : undefined}
+              className={cn(
+                'relative flex h-11 items-center rounded-full px-2 text-label max-[379px]:h-[48.89px] max-[349px]:h-[55px] font-medium whitespace-nowrap transition-colors duration-300 min-[420px]:px-3 sm:px-5 sm:text-body',
+                cta ? 'bg-cobalt px-3 font-semibold text-white hover:bg-cobalt-up min-[420px]:ml-1 min-[420px]:px-4' : on === l.href ? 'text-white' : 'text-white/75',
+              )}
+            >
+              {!cta && on === l.href && <motion.span layoutId="toggle" transition={{ type: 'spring', stiffness: 420, damping: 36 }} className="absolute inset-0 rounded-full bg-white/[0.14]" />}
+              <span className="relative">{l.label}</span>
             </a>
-          </li>
-        ))}
-      </ul>
+          )
+        })}
+      </nav>
     </header>
   )
 }
@@ -265,33 +339,31 @@ export function TopBar() {
 export function Footer() {
   const open = useDialog()
   const x = brand.socials.find((s) => s.label === 'X')
-  const col = 'flex flex-col gap-2.5 text-[0.8rem] text-white/70'
-  const head = 'mb-1 text-[0.8rem] font-semibold text-fg'
+  // Links are at least 26px tall on desktop and 44px on phones.
+  const col = 'flex flex-col gap-1 text-label text-soft max-sm:gap-0 max-sm:text-body [&>a]:py-1 [&>button]:py-1 max-sm:[&>a]:py-2.5 max-sm:[&>button]:py-2.5'
+  const head = 'mb-1 text-label font-semibold text-fg'
   return (
-    <footer className="border-t border-white/10 bg-black/70 backdrop-blur-xl">
-      <div className="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-        <div className="flex flex-col items-start gap-4">
-          <Wordmark />
-          <p className="max-w-xs text-[0.8rem] text-muted">{copy.hero}</p>
+    <footer>
+      <div className="shell grid-12 gap-y-10 py-14">
+        <div className="col-span-full flex flex-col items-start gap-4 sm:col-span-8 lg:col-span-6">
+          <Wordmark className="text-body" />
+          <p className="headline text-subhead">{copy.footer}</p>
         </div>
-        <div className={col}>
+        <div className={cn(col, 'col-span-2 sm:col-span-4 lg:col-span-3')}>
           <p className={head}>Site</p>
           {[{ href: '#top', label: 'Home' }, ...links].map((l) => (
             <a key={l.href} href={l.href} onClick={go(l.href)} className="w-fit hover:text-white hover:underline">
               {l.label}
             </a>
           ))}
+          {/* Comes back by itself once X sign-in is connected (brand.xAuthUrl). */}
+          {brand.xAuthUrl && (
+            <button type="button" onClick={() => open('signin')} className="w-fit text-left hover:text-white hover:underline">
+              Sign in
+            </button>
+          )}
         </div>
-        <div className={col}>
-          <p className={head}>Work with us</p>
-          <button type="button" onClick={() => open('launch')} className="w-fit text-left hover:text-white hover:underline">
-            Create launch
-          </button>
-          <button type="button" onClick={() => open('signin')} className="w-fit text-left hover:text-white hover:underline">
-            Sign in
-          </button>
-        </div>
-        <div className={col}>
+        <div className={cn(col, 'col-span-2 sm:col-span-4 lg:col-span-3')}>
           <p className={head}>Contact</p>
           {x && (
             <a href={x.href} target="_blank" rel="noreferrer" className="flex w-fit items-center gap-2 hover:text-white hover:underline">
@@ -303,11 +375,11 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <div className="shell flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-5 text-[0.75rem] text-muted">
+      <div className="shell flex flex-wrap items-center justify-between gap-3 py-6 text-label text-muted">
         <span>
           Copyright © {new Date().getFullYear()} {brand.name}. All rights reserved.
         </span>
-        <span>Launch amplification on X</span>
+        <span>{copy.tagline}</span>
       </div>
     </footer>
   )
@@ -315,164 +387,405 @@ export function Footer() {
 
 /* ------------------------------ hero ------------------------------ */
 
-/**
- * The opening: an abstract piece of space with a planet's rim rising at the bottom,
- * and one large statement over it. As the page scrolls, the words recede.
- */
+/** Selected launches first, in the order agreed with Abhay, then every other launch, newest first. */
+const selected = ['2060015607928819876', '2070151536257503519', '2051662847130869780', '2069787264654156194', '2112552451547001218', '2100220712317329826', '2107848513967260107']
+const stream = [...selected.map((id) => posts.find((p) => p.id === id)!), ...byDate.filter((p) => !selected.includes(p.id))]
+/** The launches we have a clip for (public/art/clips). */
+const clips = new Set(selected)
+
+/** One line, then every launch running the full width of the screen. */
 export function Hero() {
-  const open = useDialog()
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.88])
-  const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0])
-  const y = useTransform(scrollYProgress, [0, 1], [0, 90])
+  const [all, setAll] = useState(false)
+  const toggle = () => {
+    setAll(!all)
+    // They open below the screen, so go to them. Waits a moment for the list to be on the page.
+    if (!all) window.setTimeout(() => scrollToHash('#all-launches'), 60)
+  }
   return (
-    <section ref={ref} id="top" aria-labelledby="hero-title" className="relative isolate flex min-h-[max(100svh,620px)] flex-col overflow-hidden">
-      <motion.div style={{ scale, opacity, y }} className="shell flex w-full flex-1 flex-col items-center justify-center pt-24 pb-28 text-center sm:pt-24 sm:pb-36 [@media(max-height:520px)]:!pt-16 [@media(max-height:520px)]:!pb-20">
-        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, ease, delay: 0.1 }} className="ignite text-[1.05rem] font-semibold tracking-[-0.01em] sm:text-[1.25rem] [@media(max-height:520px)]:hidden">
-          {brand.name}
-        </motion.p>
-        <motion.h1
-          id="hero-title"
-          initial={{ opacity: 0, y: 30, filter: 'blur(14px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 1.5, ease, delay: 0.2 }}
-          className="headline mt-4 max-w-[13ch] text-[clamp(2.3rem,7.6vw,7rem)] leading-[1.0] [@media(max-height:520px)]:!mt-0 [@media(max-height:520px)]:max-w-[22ch] [@media(max-height:520px)]:!text-[2.4rem]"
-        >
-          Launch amplification on X <span className="ignite">for AI companies.</span>
-        </motion.h1>
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, ease, delay: 0.55 }} className="flex flex-col items-center">
-          <p className="mt-5 max-w-[36rem] text-[0.95rem] leading-snug font-medium text-pretty text-white/70 sm:mt-7 sm:text-[1.25rem] [@media(max-height:520px)]:!mt-3 [@media(max-height:520px)]:!text-[0.95rem]">{copy.sub}</p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 sm:mt-9 [@media(max-height:520px)]:!mt-5">
-            <button type="button" onClick={() => open('launch')} className="h-12 rounded-full bg-white px-6 text-[1rem] font-medium text-black shadow-[0_0_0_1px_rgb(255_255_255/0.4),0_10px_50px_-6px_rgb(165_147_255/0.65)] transition-[transform,box-shadow] duration-500 hover:scale-[1.04] hover:shadow-[0_0_0_1px_rgb(255_255_255/0.6),0_14px_70px_-4px_rgb(255_138_92/0.7)]">
-              Create launch
-            </button>
-            <a href="#launches" onClick={go('#launches')} className="group flex items-center gap-0.5 text-[1.05rem] text-accent hover:underline">
-              See launches
-              <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </a>
-          </div>
+    <section id="top" aria-labelledby="hero-title" className="relative overflow-hidden pb-8 sm:pb-12">
+      <div className="flex min-h-[max(100svh,640px)] flex-col justify-center pt-[88px] pb-8 sm:pt-[104px] sm:[@media(max-height:880px)]:pt-[88px]">
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.35 }} className="relative z-10 mb-7 flex justify-center sm:mb-10 sm:[@media(max-height:880px)]:mb-6 [@media(max-height:500px)]:hidden">
+          <NewPosts onClick={toggle} open={all} />
         </motion.div>
-      </motion.div>
-      <div className="absolute inset-x-0 bottom-0 pb-5 sm:pb-7">
-        <LogoFlow className="text-white" />
+        <div className="shell grid-12 relative z-10 text-center">
+          <h1 id="hero-title" className="headline col-span-full text-hero lg:whitespace-nowrap">
+            <Reveal text={copy.hero} now />
+          </h1>
+          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease, delay: beat.note }} className="col-span-full mt-4 text-lead text-balance text-soft sm:col-span-6 sm:col-start-2 lg:col-span-8 lg:col-start-3">
+            {copy.sub}
+          </motion.p>
+        </div>
+        <motion.div id="launches" className="max-sm:order-last [@media(max-height:500px)]:order-last" role="group" aria-label="Selected launches" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease, delay: beat.cards }}>
+          <Stream list={stream} />
+        </motion.div>
+        <div className="relative z-10 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-3 max-sm:mt-6 sm:gap-3 [@media(max-height:500px)]:mt-3">
+          <a href="#book" onClick={go('#book')} className={solid}>
+            {copy.call}
+          </a>
+          <a href="#write" onClick={go('#write')} className="inline-flex h-12 items-center rounded-full bg-white px-5 text-body font-semibold text-black transition-opacity sm:px-6 hover:opacity-85">
+            {copy.write}
+          </a>
+          <button type="button" aria-expanded={all} aria-controls="all-launches" onClick={toggle} className="inline-flex h-12 items-center rounded-full px-4 text-body font-medium underline-offset-4 hover:underline">
+            {all ? 'Hide all launches' : 'View all launches'}
+          </button>
+          <PauseMotion />
+        </div>
       </div>
+      <AnimatePresence initial={false}>
+        {all && (
+          <motion.div id="all-launches" key="all" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.7, ease }} className="overflow-hidden">
+            <ul className="shell grid-12 gap-y-6 pt-14">
+              {byViews.map((p) => (
+                <li key={p.id} className="col-span-full sm:col-span-4 lg:col-span-4 xl:col-span-3">
+                  <PostCard p={p} />
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }
 
-/* ------------------------------ sections ------------------------------ */
+/** The first launches with a photo, for the "new posts" pill. */
+const faces = stream.filter((p) => p.avatar !== false).slice(0, 3)
 
-export function LogoFlow({ className }: { className?: string }) {
-  const row = (hidden?: boolean) => (
-    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
-      {logoRow.map((n) => (
-        <li key={n} className="flex h-12 shrink-0 items-center px-7 opacity-50 transition-opacity hover:opacity-100 sm:px-10">
-          <ClientLogo name={n} height={21} />
-        </li>
-      ))}
-    </ul>
-  )
+/**
+ * Drawn like the blue "new posts" pill at the top of an X timeline: three faces and a count.
+ * Opens the full list of launches, the same as "View all launches".
+ */
+function NewPosts({ onClick, open }: { onClick: () => void; open: boolean }) {
   return (
-    <div aria-label="Clients" role="group" className={cn('logo-flow flex overflow-hidden', className)}>
-      <ul className="flex w-max shrink-0">
-        <li>{row()}</li>
-        <li>{row(true)}</li>
+    <button type="button" onClick={onClick} aria-expanded={open} aria-controls="all-launches" className="group inline-flex h-11 items-center gap-2 rounded-full bg-cobalt py-1 pr-4 pl-3 text-body font-semibold sm:h-10 text-white transition-colors hover:bg-cobalt-up">
+      <svg viewBox="0 0 24 24" aria-hidden className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+      <span aria-hidden className="flex -space-x-2">
+        {faces.map((p) => (
+          <img key={p.id} src={art(`x/av-${p.handle}.webp`)} alt="" width={24} height={24} className="size-6 rounded-full bg-cobalt object-cover ring-2 ring-cobalt" />
+        ))}
+      </span>
+      30+ launches
+    </button>
+  )
+}
+
+/** Phones show one whole card with the next peeking in; bigger screens size by height. */
+const cell = 'w-[min(84vw,340px)] sm:w-[clamp(272px,45svh,410px)]'
+
+/**
+ * Every launch post in one endless row that curves around the reader, like standing inside
+ * the feed: flat and easy to read in the middle, swinging closer at the edges.
+ * Slows to a stop under the pointer, and can be dragged or swiped.
+ */
+function Stream({ list }: { list: Post[] }) {
+  const box = useRef<HTMLDivElement>(null)
+  const track = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    const el = box.current!
+    const row = track.current!
+    if (prefersReducedMotion()) return
+    const items = [...row.children] as HTMLElement[]
+    const clipsOf = items.map((li) => li.querySelector('video'))
+    const shownAt = new Array<boolean>(items.length).fill(true)
+    let lastPick = 0
+    let at: number[] = []
+    let loop = 1
+    // Phones: one card at a time, stepping on every few seconds and snapping after a swipe.
+    let narrow: boolean | null = null
+    let step = 1
+    let base = 0
+    let target = 0
+    let next = 0
+    let x = 0
+    let speed = 0
+    let hover = false
+    let drag: { from: number; x: number } | null = null
+    let seen = true
+    let last = performance.now()
+    let raf = 0
+    const measure = () => {
+      at = items.map((li) => li.offsetLeft + li.offsetWidth / 2)
+      loop = items[list.length].offsetLeft - items[0].offsetLeft
+      step = items[1].offsetLeft - items[0].offsetLeft
+      const now = el.clientWidth < 640
+      if (now === narrow) return
+      narrow = now
+      // Open on the first selected launch: centred on big screens, near the left edge on phones
+      // so the next card peeks in from the right.
+      x = narrow ? at[list.length] - 10 - items[0].offsetWidth / 2 : at[list.length] - el.clientWidth / 2
+      base = target = x
+      next = performance.now() + 3200
+    }
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick)
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      if (!seen) return
+      if (narrow) {
+        if (isPaused()) next = now + 3600
+        else if (!drag && now > next) {
+          target += step
+          next = now + 3600
+        }
+        if (!drag) x += (target - x) * Math.min(1, dt * 6)
+        // Keep inside one copy of the row; the target and snap points move with it.
+        const d = x - (((x % loop) + loop) % loop)
+        x -= d
+        target -= d
+        base -= d
+        if (drag) drag.x -= d
+      } else {
+        speed += ((hover || drag || isPaused() ? 0 : 42) - speed) * Math.min(1, dt * 4)
+        x += speed * dt
+        x = ((x % loop) + loop) % loop
+      }
+      const half = el.clientWidth / 2
+      // Big screens: scrolling down also carries the row along, half a pixel per pixel scrolled,
+      // so the feed moves with the reader's hand and not only with the clock.
+      const sx = narrow ? 0 : Math.min(window.scrollY, window.innerHeight) * 0.5
+      const xr = (((x + sx) % loop) + loop) % loop
+      // Radius of the curve. Phones show one post at a time, so they get a gentler bend.
+      const r = Math.max(half * 1.75, 900)
+      items.forEach((li, k) => {
+        // The row is two copies long; whichever copy is nearer the middle is the one drawn.
+        const s = at[k] - xr - half
+        const show = Math.abs(s) < half + li.offsetWidth * 1.2
+        if (show !== shownAt[k]) {
+          shownAt[k] = show
+          li.style.visibility = show ? 'visible' : 'hidden'
+          // A hidden card drops its 3D transform, so it stops being its own compositor layer.
+          if (!show) li.style.transform = 'none'
+        }
+        if (!show) return
+        const a = s / r
+        li.style.transform = `translate3d(${half + r * Math.sin(a) - at[k]}px,0,${r * (1 - Math.cos(a))}px) rotateY(${-a}rad)`
+      })
+      // One clip plays: the card nearest the middle, the one being read. The others show their
+      // still frame. A second video on screen halved the frame rate in testing (qa/fps-clips.mjs). Checked four times a second.
+      if (now - lastPick > 250) {
+        lastPick = now
+        const near = items
+          .map((_, k) => ({ k, d: Math.abs(at[k] - xr - half) }))
+          .filter(({ k, d }) => clipsOf[k] && shownAt[k] && d < half)
+          .sort((p, q) => p.d - q.d)
+          .slice(0, 1)
+          .map(({ k }) => k)
+        clipsOf.forEach((v, k) => {
+          if (!v) return
+          const on = near.includes(k) && !isPaused()
+          if (on && v.paused) v.play().catch(() => {})
+          else if (!on && !v.paused) v.pause()
+        })
+      }
+    }
+    const over = (e: PointerEvent) => e.pointerType === 'mouse' && (hover = true)
+    const out = () => (hover = false)
+    const down = (e: PointerEvent) => {
+      drag = { from: e.clientX, x }
+      el.setPointerCapture(e.pointerId)
+    }
+    const move = (e: PointerEvent) => {
+      if (drag) x = drag.x - (e.clientX - drag.from)
+    }
+    const up = () => {
+      if (drag && narrow) {
+        // Settle on the nearest card, a whole card further if the swipe was a quick flick.
+        const moved = x - drag.x
+        const n = Math.round((x - base) / step) + (Math.abs(moved) > 30 && Math.abs(moved) < step / 2 ? Math.sign(moved) : 0)
+        target = base + n * step
+        next = performance.now() + 5000
+      }
+      drag = null
+    }
+    measure()
+    const size = new ResizeObserver(measure)
+    size.observe(el)
+    const io = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting
+      // Scrolled away: every clip stops until the row is back.
+      if (!seen) clipsOf.forEach((v) => v?.pause())
+    })
+    io.observe(el)
+    // The pause button stops the playing clip at once, not at the next check.
+    const offPause = onPause(() => isPaused() && clipsOf.forEach((v) => v?.pause()))
+    el.addEventListener('pointerenter', over)
+    el.addEventListener('pointerleave', out)
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', up)
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      size.disconnect()
+      io.disconnect()
+      offPause()
+      el.removeEventListener('pointerenter', over)
+      el.removeEventListener('pointerleave', out)
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', up)
+      el.removeEventListener('pointercancel', up)
+    }
+  }, [list])
+  return (
+    <div ref={box} className="relative touch-pan-y [overflow-x:clip] py-9 select-none [perspective:1500px] motion-safe:cursor-grab motion-safe:active:cursor-grabbing motion-reduce:overflow-x-auto sm:py-11 sm:[@media(max-height:880px)]:py-5">
+      <ul ref={track} className="relative flex w-max [transform-style:preserve-3d] motion-safe:w-0">
+        {[...list, ...list].map((p, k) => (
+          <li key={`${p.id}-${k}`} aria-hidden={k >= list.length || undefined} className={cn('shrink-0 px-1.5', cell)}>
+            <PostCard p={p} managed />
+          </li>
+        ))}
       </ul>
     </div>
   )
 }
 
-const figures = [
-  // All views across every launch campaign (Abhay's figure).
-  { v: 100, f: (n: number) => `${Math.round(n)}M+`, k: 'Views across all launch campaigns' },
-  { v: 200, f: (n: number) => `$${Math.round(n)}M+`, k: 'Raised by companies we have launched' },
-  { v: 30, f: (n: number) => `${Math.round(n)}+`, k: 'Launches' },
-  { v: 14, f: (n: number) => `${Math.round(n)}+`, k: 'AI companies' },
-]
+/* ------------------------------ sections ------------------------------ */
 
-/** The numbers, very large, with room around each. */
+const figures: { v: number | null; f: (n: number) => string; k: string }[] = [
+  { v: 200, f: (n) => `$${Math.round(n)}M+`, k: 'Raised by companies we launched' },
+  { v: reach.followers, f: (n) => `${count(n)}+`, k: 'Followers across our network' },
+  { v: reach.monthlyViews, f: (n) => `${count(n)}+`, k: 'Network views a month' },
+  { v: 30, f: (n) => `${Math.round(n)}+`, k: 'Launches' },
+  { v: 14, f: (n) => `${Math.round(n)}+`, k: 'AI companies' },
+]
+/** A figure without a number yet is left out. */
+const shown = figures.filter((s): s is typeof s & { v: number } => s.v !== null)
+
+/**
+ * One plain claim, then the same figures laid out the way X lays out analytics: one pane,
+ * a small label over each number, thin rules between them.
+ */
 export function Figures() {
   return (
-    <section aria-labelledby="figures-title" className="relative overflow-hidden py-28 sm:py-44">
-      <div aria-hidden className="absolute top-1/2 left-1/2 h-[60%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(107_77_255/0.16),transparent)]" />
-      <div className="shell relative">
-        <Heading id="figures-title" label="By the numbers">
-          Reach you can measure.
+    <section aria-labelledby="figures-title" className="pt-10 pb-10 sm:pt-14 sm:pb-14">
+      <div className="shell">
+        <Heading id="figures-title" note={copy.numbersNote}>
+          {copy.numbers}
         </Heading>
-        <dl className="mx-auto mt-20 grid max-w-5xl gap-x-10 gap-y-16 text-center sm:mt-28 sm:grid-cols-2 sm:gap-y-24">
-          {figures.map((s, k) => (
-            <Rise key={s.k} delay={(k % 2) * 0.12} className="flex flex-col">
-              <dt className="order-2 mt-3 text-[1rem] font-medium text-muted sm:text-[1.15rem]">{s.k}</dt>
-              <dd className="headline ignite num order-1 px-2 text-[clamp(3.4rem,8.4vw,7.6rem)] leading-[1]">
-                <Count to={s.v} format={s.f} />
-              </dd>
-            </Rise>
-          ))}
-        </dl>
+        <div className="grid-12 mt-10 sm:mt-14">
+        <Rise className="col-span-full">
+          <div className="panel overflow-hidden rounded-[24px] sm:rounded-[32px]">
+            <p className="flex items-center gap-2 border-b border-hairline px-5 py-4 text-label font-medium text-muted sm:px-8">
+              <XLogo className="size-3" /> Launch analytics
+            </p>
+            {/* Big Garamond figures are the focal point; each label sits small above its figure, as on X. */}
+            <dl className="grid sm:grid-cols-2">
+              {shown.map((s, k) => (
+                <div
+                  key={s.k}
+                  className={cn(
+                    'flex flex-col gap-3 border-hairline px-5 py-7 sm:px-8 sm:py-10 lg:px-10',
+                    k < shown.length - 1 && 'border-b',
+                    k % 2 === 0 && 'sm:border-r',
+                    k >= shown.length - (shown.length % 2 || 2) && 'sm:border-b-0',
+                  )}
+                >
+                  <dt className="text-label text-soft">{s.k}</dt>
+                  <dd className="headline num text-stat">
+                    <Count to={s.v} format={s.f} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Rise>
+        </div>
       </div>
     </section>
   )
 }
 
-/** Views rounded down to two significant figures, so the figure never overstates: 813,812 reads "810K+". */
-export function roundDown(n: number) {
-  const unit = n >= 1e6 ? 1e6 : 1e3
+/** Counts the way X shows them, always rounded down: 12.7M, 2.3K, 318. */
+function count(n: number) {
+  const [unit, mark] = n >= 1e6 ? [1e6, 'M'] : n >= 1e3 ? [1e3, 'K'] : [1, '']
   const v = n / unit
-  const digits = v >= 10 ? 0 : 1
-  return `${Math.floor(v * 10 ** digits) / 10 ** digits}${unit === 1e6 ? 'M' : 'K'}+`
+  return `${v >= 100 || unit === 1 ? Math.floor(v) : Math.floor(v * 10) / 10}${mark}`
 }
+
+/** X's blue tick. */
+const Tick = () => (
+  <svg viewBox="0 0 22 22" role="img" aria-label="Verified" className="size-[1.05em] shrink-0" fill="#1d9bf0">
+    <path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z" />
+  </svg>
+)
 
 /**
  * One launch post, drawn like the post on X, with its launch clip playing silently
  * while on screen. Not a link. Fixed rhythm so every card in a row lines up.
  */
-export function PostCard({ p }: { p: Post }) {
+export function PostCard({ p, managed }: { p: Post; managed?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const seen = useInView(box, { margin: '120px 0px' })
+  const paused = usePaused()
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const v = video.current
-    if (!v || prefersReducedMotion()) return
-    if (seen) v.play().catch(() => {})
+    // In the hero row the row itself decides which clips play (see Stream).
+    if (!v || managed || prefersReducedMotion()) return
+    if (seen && !paused) v.play().catch(() => {})
     else v.pause()
-  }, [seen])
+  }, [seen, paused, managed])
   return (
-    <article onPointerMove={spotlight} className="glass spot flex h-full flex-col rounded-[28px] p-6">
-      <div className="flex items-center gap-3">
+    <article className="flex h-full flex-col rounded-[24px] bg-[#0b0c10] p-3">
+      <div className="flex items-center gap-3 px-2 pt-2">
         <Avatar p={p} />
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[0.95rem] font-semibold">{p.name}</p>
-          <p className="truncate text-[0.8rem] text-muted">
-            @{p.handle} · {when(p.date)}
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1 text-body leading-tight font-semibold">
+            <span translate="no" className="truncate">{p.name}</span>
+            {p.verified && <Tick />}
+          </p>
+          {/* The handle gives way first, so the date always shows in full. */}
+          <p className="flex min-w-0 text-label whitespace-nowrap text-white/75">
+            <span translate="no" className="truncate">@{p.handle}</span>
+            <span className="shrink-0">&nbsp;· {when(p.date)}</span>
           </p>
         </div>
-        <XLogo className="size-4 shrink-0 text-muted" />
+        <XLogo className="size-4 shrink-0 text-white/65" />
       </div>
-      <p className="mt-4 line-clamp-3 min-h-[4.35em] text-[0.93rem] leading-[1.45] text-white/85">{p.text.replace(/\s*\n+\s*/g, ' ')}</p>
-      <div ref={box} className="relative mt-5 aspect-video overflow-hidden rounded-[18px] bg-white/5">
-        <img src={art(`x/p-${p.id}.webp`)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        <video
-          ref={video}
-          src={art(`clips/${p.id}.mp4`)}
-          muted
-          loop
-          playsInline
-          preload="none"
-          onCanPlay={() => setReady(true)}
-          className={cn('pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700', ready ? 'opacity-100' : 'opacity-0')}
-        />
+      <p className="mt-3 line-clamp-3 min-h-[4.5em] px-2 text-body text-white/90">{p.text.replace(/\s*\n+\s*/g, ' ')}</p>
+      <div ref={box} className="relative mt-3 aspect-video overflow-hidden rounded-[16px] bg-black/50">
+        {p.poster !== false ? (
+          <img src={art(`x/p-${p.id}.webp`)} alt="" width={640} height={360} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <div className="grid h-full place-items-center">
+            <ClientLogo name={p.brand} height={28} />
+          </div>
+        )}
+        {clips.has(p.id) && (
+          <video
+            ref={video}
+            src={art(`clips/${p.id}.mp4`)}
+            muted
+            loop
+            playsInline
+            preload="none"
+            onCanPlay={() => setReady(true)}
+            className={cn('pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700', ready ? 'opacity-100' : 'opacity-0')}
+          />
+        )}
       </div>
-      <div className="mt-auto flex items-end justify-between pt-6">
-        <p className="leading-none">
-          <span className="headline num text-[1.9rem]">{roundDown(p.views)}</span>
-          <span className="ml-2 text-[0.85rem] text-muted">views</span>
-        </p>
-        <span className="flex h-6 items-center text-white/60">
-          <ClientLogo name={p.brand} height={15} />
-        </span>
-      </div>
+      <ul className="mt-auto flex items-center justify-between px-2 pt-3.5 pb-1.5 text-label text-white/85">
+        {(
+          [
+            ['Replies', MessageCircle, p.replies],
+            ['Reposts', Repeat2, p.reposts],
+            ['Likes', Heart, p.likes],
+            ['Views', ChartNoAxesColumn, p.views],
+            ['Bookmarks', Bookmark, p.bookmarks],
+          ] as const
+        ).map(([name, Icon, n]) => n !== undefined && (
+          <li key={name} className="flex items-center gap-1">
+            <Icon size={15} strokeWidth={1.8} aria-hidden />
+            <span className="sr-only">{name}</span>
+            {count(n)}
+          </li>
+        ))}
+      </ul>
     </article>
   )
 }
@@ -490,274 +803,83 @@ export function BookPanel({ compact: small }: { compact?: boolean }) {
   )
 }
 
-/** A launch post in the scrolling wall: author, words, picture, views. Not a link. */
-function PostTile({ p, fluid }: { p: Post; fluid?: boolean }) {
-  return (
-    <article onPointerMove={spotlight} className={cn('glass spot flex shrink-0 flex-col rounded-[24px] p-5', fluid ? 'h-full w-full' : 'w-[272px] sm:w-[340px]')}>
-      <div className="flex items-center gap-3">
-        <Avatar p={p} />
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[0.9rem] font-semibold">{p.name}</p>
-          <p className="truncate text-[0.78rem] text-muted">
-            @{p.handle} · {when(p.date)}
-          </p>
-        </div>
-        <XLogo className="size-4 shrink-0 text-muted" />
-      </div>
-      <p className="mt-3 line-clamp-3 min-h-[4.2em] text-[0.88rem] leading-[1.4] text-white/80">{p.text.replace(/\s*\n+\s*/g, ' ')}</p>
-      <div className="mt-4 aspect-video overflow-hidden rounded-[16px] bg-white/5">
-        {p.poster !== false ? (
-          <img src={art(`x/p-${p.id}.webp`)} alt="" loading="lazy" className="h-full w-full object-cover" />
-        ) : (
-          <div className="grid h-full place-items-center text-white/70">
-            <ClientLogo name={p.brand} height={26} />
-          </div>
-        )}
-      </div>
-      <div className="mt-4 flex items-center justify-between">
-        <p className="leading-none">
-          <span className="headline num text-[1.5rem]">{roundDown(p.views)}</span>
-          <span className="ml-2 text-[0.8rem] text-muted">views</span>
-        </p>
-        <span className="flex h-5 items-center text-white/55">
-          <ClientLogo name={p.brand} height={14} />
-        </span>
-      </div>
-    </article>
-  )
-}
-
-/** Every launch post, in two rows drifting in opposite directions. Hover to pause and read. */
-export function PostStream() {
-  const rows = [byViews.filter((_, k) => k % 2 === 0), byViews.filter((_, k) => k % 2 === 1)]
-  return (
-    <section aria-labelledby="posts-title" className="overflow-hidden py-28 sm:py-40">
-      <div className="shell">
-        <Heading id="posts-title" label="The feed">
-          Every launch in the feed
-        </Heading>
-      </div>
-      <Rise className="logo-flow mt-16 flex flex-col gap-5 sm:mt-20">
-        {rows.map((row, r) => (
-          <div key={r} className="flex overflow-hidden">
-            <div className="post-row flex w-max shrink-0 gap-5 pr-5" data-reverse={r === 1} style={{ '--dur': `${row.length * 9}s` } as React.CSSProperties}>
-              {[...row, ...row].map((p, k) => (
-                <div key={`${p.id}-${k}`} aria-hidden={k >= row.length || undefined}>
-                  <PostTile p={p} />
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </Rise>
-    </section>
-  )
-}
-
-/** The selected launches, in the order agreed with Abhay, as one moving strip of clips. Hover to pause. */
-export function LaunchReel({ list }: { list: Post[] }) {
-  const [all, setAll] = useState(false)
-  return (
-    <section id="launches" aria-labelledby="launches-title" className="overflow-hidden py-28 sm:py-40">
-      <div className="shell">
-        <Heading
-          id="launches-title"
-          label="Launches"
-          action={
-            <button
-              type="button"
-              aria-expanded={all}
-              aria-controls="all-launches"
-              onClick={() => setAll((v) => !v)}
-              className="glass flex h-11 items-center gap-2 rounded-full px-5 text-[0.95rem] font-medium transition-colors hover:bg-white/15 aria-expanded:bg-white aria-expanded:text-black"
-            >
-              {all ? 'Hide all launches' : 'View all launches'}
-              <span className="num opacity-60">{posts.length}</span>
-            </button>
-          }
-        >
-          Selected launches
-        </Heading>
-      </div>
-      <AnimatePresence initial={false}>
-        {all && (
-          <motion.div id="all-launches" key="all" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.7, ease }} className="overflow-hidden">
-            <ul className="shell grid gap-5 pt-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {byDate.map((p) => (
-                <li key={p.id}>
-                  <PostTile p={p} fluid />
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <Rise className="logo-flow mt-16 flex overflow-hidden sm:mt-20">
-        <div className="post-row flex w-max shrink-0 gap-5 pr-5" style={{ '--dur': `${list.length * 11}s` } as React.CSSProperties}>
-          {[...list, ...list].map((p, k) => (
-            <div key={`${p.id}-${k}`} aria-hidden={k >= list.length || undefined} className="w-[300px] shrink-0 sm:w-[380px]">
-              <PostCard p={p} />
-            </div>
-          ))}
-        </div>
-      </Rise>
-    </section>
-  )
-}
-
-/** "Our clients are backed by": investor logos drifting in a faded strip. */
-export function BackersStrip() {
+/** A row of logos that drifts and fades out at both edges. */
+export function LogoFade({ names, height, label, back }: { names: string[]; height: number; label: string; back?: boolean }) {
   const row = (hidden?: boolean) => (
     <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
-      {firms.map((f) => (
-        <li key={f} className="flex h-16 shrink-0 items-center px-9 text-white/55 transition-colors hover:text-white sm:px-14">
-          <ClientLogo name={f} height={26} />
+      {names.map((f) => (
+        <li key={f} className="flex h-16 shrink-0 items-center px-8 text-white sm:px-11">
+          <ClientLogo name={f} height={height} />
         </li>
       ))}
     </ul>
   )
   return (
-    <section aria-labelledby="backers-title" className="bg-black py-28 sm:py-40">
-      <div className="shell">
-        <Heading id="backers-title" label="Backers">
-          Our clients are backed by
-        </Heading>
-      </div>
-      <Rise className="logo-flow mt-14 flex overflow-hidden sm:mt-16">
-        <ul className="flex w-max shrink-0 [animation-duration:40s]">
-          <li>{row()}</li>
-          <li>{row(true)}</li>
-        </ul>
-      </Rise>
-    </section>
+    <div role="group" aria-label={label} data-back={back} className="logo-flow flex overflow-hidden">
+      <ul className="flex w-max shrink-0">
+        <li>{row()}</li>
+        <li>{row(true)}</li>
+      </ul>
+    </div>
   )
 }
 
-/** True on phone-width screens; follows resizes. */
-function useNarrow() {
-  const query = '(max-width: 639px)'
-  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const m = window.matchMedia(query)
-    const on = () => setNarrow(m.matches)
-    m.addEventListener('change', on)
-    return () => m.removeEventListener('change', on)
-  }, [])
-  return narrow
-}
-
-// Node positions in percent of the stage: wide on desktop, tall on phones.
-const wide: [number, number][] = [[17, 20], [8, 50], [17, 80], [83, 20], [92, 50], [83, 80], [30, 8], [50, 8], [70, 8], [37, 92], [63, 92]]
-const tall: [number, number][] = [[27, 7], [73, 7], [14, 27], [86, 27], [14, 50], [86, 50], [14, 73], [86, 73], [18, 94], [50, 94], [82, 94]]
-
-/**
- * "AI companies we have launched" as a constellation: each client is a glass node
- * linked to the New Media mark, and light runs out along the links. Every logo sits
- * in the same box, so none looks bigger than another. Hover a client to light its link.
- */
-export function ClientNetwork() {
-  const narrow = useNarrow()
-  const pts = narrow ? tall : wide
-  const [hover, setHover] = useState<string | null>(null)
+/** Every client in one sliding row, then the investors behind them sliding the other way. */
+export function ClientWall() {
   return (
-    <section id="clients" aria-labelledby="clients-title" className="relative overflow-hidden py-28 sm:py-40">
-      <div className="shell">
-        <Heading id="clients-title" label="Clients">
-          AI companies we have launched
-        </Heading>
-        <Rise>
-          <div className="relative mx-auto mt-14 aspect-[4/5] w-full max-w-[1000px] sm:mt-20 sm:aspect-[16/9]">
-            <span aria-hidden className="hub-glow absolute top-1/2 left-1/2 h-[70%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(107_77_255/0.35),rgb(255_138_92/0.08)_60%,transparent)] blur-2xl" />
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
-              <defs>
-                <linearGradient id="net-line" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#6ea8ff" />
-                  <stop offset="0.5" stopColor="#a593ff" />
-                  <stop offset="1" stopColor="#ff8a5c" />
-                </linearGradient>
-              </defs>
-              {pts.map(([x, y], k) => (
-                <line
-                  key={k}
-                  x1="50"
-                  y1="50"
-                  x2={x}
-                  y2={y}
-                  stroke={hover === logoRow[k] ? 'url(#net-line)' : 'rgb(255 255 255 / 0.14)'}
-                  strokeWidth={hover === logoRow[k] ? 1.5 : 1}
-                  vectorEffect="non-scaling-stroke"
-                  className="transition-[stroke] duration-300"
-                />
-              ))}
-            </svg>
-            {pts.map(([x, y], k) => (
-              <span
-                key={`pulse-${k}`}
-                aria-hidden
-                className="net-pulse absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_3px_rgb(165_147_255/0.9)]"
-                style={{ '--x': `${x}%`, '--y': `${y}%`, animationDelay: `${k * 0.7}s` } as React.CSSProperties}
-              />
-            ))}
-            <div className="absolute top-1/2 left-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[conic-gradient(from_200deg,#6ea8ff,#a593ff,#ff8a5c,#6ea8ff)] p-[1.5px] shadow-[0_0_90px_10px_rgb(107_77_255/0.35)] sm:size-28">
-              <span className="grid size-full place-items-center rounded-full bg-black">
-                <Mark className="size-8 text-white sm:size-11" />
-              </span>
-            </div>
-            <ul>
-              {logoRow.map((n, k) => (
-                <li
-                  key={n}
-                  onPointerEnter={() => setHover(n)}
-                  onPointerLeave={() => setHover(null)}
-                  className="absolute -translate-x-1/2 -translate-y-1/2"
-                  style={{ left: `${pts[k][0]}%`, top: `${pts[k][1]}%` }}
-                >
-                  <span className="flex h-10 w-[86px] items-center justify-center rounded-full border border-white/10 bg-white/[0.05] px-3 text-white/75 backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white sm:h-12 sm:w-[140px] sm:px-5">
-                    {/* One box for every logo: wide marks fill the width, compact ones the height. */}
-                    <span className="flex h-3.5 w-full items-center justify-center sm:h-5 [&>span]:!h-full [&>span]:!w-full">
-                      <ClientLogo name={n} height={20} />
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <section id="clients" aria-labelledby="clients-title" className="shell pt-16 pb-6 sm:pt-24 sm:pb-8">
+      <Heading id="clients-title">{copy.clients}</Heading>
+      <div className="grid-12">
+        <Rise className="col-span-full mt-8 sm:mt-10">
+          <LogoFade names={logoRow} height={34} label="Clients" />
+        </Rise>
+        <h3 className="col-span-full mt-14 text-center text-body text-muted sm:mt-16">{copy.backers}</h3>
+        <Rise delay={beat.cards + beat.step} className="col-span-full mt-2 sm:mt-3">
+          <LogoFade names={firms} height={26} label="Investors" back />
         </Rise>
       </div>
     </section>
   )
 }
 
-/** The close: "Your launch is next" under a planet's rim seen from above, then the calendar. */
+/** The close: "Your launch is next", then the calendar. */
 export function Launch() {
-  const steps = ['Pick a time, shown in your time zone', 'Bring your launch and your date', 'Leave with a plan for launch hour']
+  const [loaded, setLoaded] = useState(false)
   return (
-    <section id="book" aria-labelledby="book-title" className="relative isolate overflow-hidden pt-60 pb-24 sm:pt-48 sm:pb-36">
-      <div className="shell">
-        <Rise className="flex flex-col items-center text-center">
-          <p className="ignite text-[1rem] font-semibold sm:text-[1.15rem]">Book a call</p>
-          <h2 id="book-title" className="headline mt-3 text-[clamp(2.8rem,8vw,7rem)] leading-[0.98]">
-            Your launch <span className="ignite">is next.</span>
-          </h2>
-          <p className="mt-6 text-[1.05rem] font-medium text-white/70 sm:text-[1.3rem]">30 minutes. Your launch, your date, our plan.</p>
-        </Rise>
-        <Rise delay={0.1}>
-          <ol className="mx-auto mt-14 grid max-w-4xl gap-6 text-center sm:grid-cols-3">
-            {steps.map((t, k) => (
-              <li key={t} className="flex flex-col items-center gap-2">
-                <span className="headline ignite num text-[1.6rem]">0{k + 1}</span>
-                <span className="max-w-[16rem] text-[0.98rem] text-white/75">{t}</span>
-              </li>
-            ))}
-          </ol>
-        </Rise>
-        <Rise delay={0.15} className="mx-auto mt-16 max-w-[1040px]">
-          <div className="glass rounded-[32px] p-2 shadow-[0_60px_160px_-40px_rgb(107_77_255/0.55)]">
+    <section id="book" aria-labelledby="book-title" className="pt-8 pb-4 sm:pt-10 sm:pb-6">
+      <div className="shell pt-16 pb-2.5 sm:pt-20 sm:pb-16">
+        <Heading id="book-title" note={copy.bookNote}>
+          {copy.book}
+        </Heading>
+        <ol className="grid-12 mt-12 gap-y-6 text-center sm:mt-14">
+          {copy.bookSteps.map((t, k) => (
+            <motion.li
+              key={t}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.5, ease, delay: beat.cards + k * beat.step }}
+              className="col-span-full flex flex-col items-center gap-1.5 sm:col-span-8 lg:col-span-4"
+            >
+              {/* Numbered like a thread on X: 1/3, 2/3, 3/3. */}
+              <span className="headline num text-title">
+                {k + 1}
+                <span className="text-muted">/{copy.bookSteps.length}</span>
+              </span>
+              <span className="text-body text-balance text-soft">{t}</span>
+            </motion.li>
+          ))}
+        </ol>
+        <div className="grid-12 mt-14 sm:mt-16">
+        <Rise delay={beat.cards + 3 * beat.step} className="col-span-full lg:col-span-10 lg:col-start-2">
+          <div className="panel relative rounded-[28px] p-2">
+            {brand.calendly && !loaded && <p role="status" className="absolute inset-2 z-10 grid place-items-center rounded-[26px] bg-surface text-body text-soft">Loading the calendar…</p>}
             {brand.calendly ? (
               <iframe
                 title="Book a call on Calendly"
                 src={`${brand.calendly}?hide_gdpr_banner=1&embed_type=Inline&embed_domain=${location.hostname}`}
                 loading="lazy"
+                onLoad={() => setLoaded(true)}
                 // Calendly's free plan has no dark theme, so the frame is inverted and re-hued to sit dark on the page.
                 className="block h-[660px] w-full rounded-[26px] bg-white [filter:invert(0.92)_hue-rotate(180deg)] sm:h-[700px]"
               />
@@ -766,6 +888,7 @@ export function Launch() {
             )}
           </div>
         </Rise>
+        </div>
       </div>
     </section>
   )

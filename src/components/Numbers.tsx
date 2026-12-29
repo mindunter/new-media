@@ -153,7 +153,7 @@ function Funding() {
 
 /** The numbers, drawn: views adding up over time, funding by round, and what people did with the posts. */
 export function Numbers() {
-  const sum = (k: 'likes' | 'bookmarks' | 'reposts' | 'replies') => posts.reduce((n, p) => n + p[k], 0)
+  const sum = (k: 'likes' | 'bookmarks' | 'reposts' | 'replies') => posts.reduce((n, p) => n + (p[k] ?? 0), 0)
   const actions = [
     { k: 'Likes', v: sum('likes') },
     { k: 'Bookmarks', v: sum('bookmarks') },

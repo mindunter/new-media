@@ -54,16 +54,16 @@ function PostCard({ p }: { p: Post }) {
       <p className="mt-3 text-[0.875rem] text-[#536471] dark:text-[#a3acb5]">{when(p.date)}</p>
       <ul className="mt-2.5 flex items-center justify-between border-t border-[#cfd9de] pt-2.5 text-[0.8125rem] text-[#536471] dark:border-[#2f3336] dark:text-[#a3acb5]">
         <li className="flex items-center gap-1">
-          <MessageCircle size={15} aria-hidden /> {compact(p.replies)}
+          <MessageCircle size={15} aria-hidden /> {compact(p.replies ?? 0)}
         </li>
         <li className="flex items-center gap-1">
-          <Repeat2 size={16} aria-hidden /> {compact(p.reposts)}
+          <Repeat2 size={16} aria-hidden /> {compact(p.reposts ?? 0)}
         </li>
         <li className="flex items-center gap-1">
-          <Heart size={15} aria-hidden /> {compact(p.likes)}
+          <Heart size={15} aria-hidden /> {compact(p.likes ?? 0)}
         </li>
         <li className="flex items-center gap-1">
-          <Bookmark size={15} aria-hidden /> {compact(p.bookmarks)}
+          <Bookmark size={15} aria-hidden /> {compact(p.bookmarks ?? 0)}
         </li>
         <li className="flex items-center gap-1 font-bold text-[#0f1419] dark:text-white">
           <BarChart2 size={15} aria-hidden /> {compact(p.views)}
